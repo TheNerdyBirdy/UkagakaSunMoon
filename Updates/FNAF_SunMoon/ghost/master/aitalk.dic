@@ -1,0 +1,1459 @@
+﻿//---------------------------AI Talk--------------------------
+//Alright, this is it! The bread and butter of your ghost. This is where all their random conversations are stored. Of all the .dic files, this is the one you will probably be adding stuff to and updating the most as new dialogue comes to your mind. It is relatively simple in that there aren't many functions or real coding involved with this file, but there are a few cool tricks you can do within randomtalk that can make dialogue with interesting effects, so I'll point them out as we go along.
+
+//I'm going to leave a lot of examples of different types of dialogue in here that you can study if the possibilities they present intrigue you. Study them carefully!
+
+
+//Make sure to read the walkthrough (http://www.ashido.com/ukagaka/) for more details about how to properly format ghost dialogue!
+//I will reiterate that you should be editing these in Notepad++, and in particular, you should set the Language to C (or Java I guess) to properly highlight all the text. It will make things A LOT EASIER for you, trust me! It will also help you keep track of your brackets in case you forget some. If you click on a line with a bracket in Notepad++, it should highlight where the other bracket ends, or turn purple if there's no finishing bracket (which you should definitely fix!)
+//It will also highlight my commented lines in green, so you'll know where they are. Any line beginning with // is a commented line that the code will not read. It's just for your reference!
+
+
+//If you see a big block of commented text you want to uncomment, highlight the text and then hit ctrl-shift-k in Notepad++ and that should uncomment it. Mostly this is intended for advanced users.  THIS IS CTRL+/ IN VS CODE
+
+/*
+This file has...
+
+AiTalk
+RandomTalk
+any chains you set up
+HourCheck
+OnMinuteChange
+OnSecondChange
+OffscreenTalk
+EndOffscreenTalk
+OnSurfaceRestore
+OnKeyPress
+*/
+
+
+//--OnAiTalk
+//Leave this alone. This is mostly setting up whether or not dialogue is in a chain before it displays.
+
+// OnAiTalk
+ // {
+	// if RAND(100) < communicateratio
+ 	// {
+ 		// StartCommunicate
+	// }
+ 	// else
+	// {
+			// if CHAIN.IDName == "" {
+ 				// lastTalk = RandomTalk
+			// }
+			// else {
+				// lastTalk = ChainTalk
+			// }
+			// lastTalk
+	// }
+ // }
+ 
+ 
+ //*********************Advanced User Info*******************************
+//These text boxes are meant for those who have an interest in expanding or using more complicated functions in their ghost. Also for my own reference in the future since I plan on using this template too, haha. If you have no interest in any of this and just want to keep things as simple as possible, feel free to skip these boxes.
+
+//--Mikiretalk, or the Off-Screen Boundary Check--
+
+//This has been a feature in the template for a very long time, and while it's enjoyable enough for some, for others it can be rather irritating or goes against what their ghost is. So to that end, I'm making this an opt-in feature. Basically, this flag checks to see if the ghost is off the screen and haves them say something to the user to get them to move them back on screen. If you want to enable this, it'll take a bit of fussing around. You're going to want to add the mikireflag check into OnAiTalk above. You can see how so below. Then you'll have to follow up on the flag check later down at OnSecondChange. Keep an eye out.
+
+ 
+
+OnAiTalk
+ {
+	if talkraterand == 1
+		{
+			case RAND(6)
+			{
+				when 0; aitalkinterval = 30 //30 seconds
+				when 1; aitalkinterval = 60 //one minute
+				when 2; aitalkinterval = 120 //two minutes
+				when 3; aitalkinterval = 180 //three minutes
+				when 4; aitalkinterval = 240 //four minutes
+				when 5; aitalkinterval = 300 //five minutes
+			}
+		}
+	--
+	if mikireflag == 0
+	{
+		if CHAIN.IDName != ""
+		{
+			LastTalk = ChainTalk
+		}
+		elseif RAND(100) >= 90 && careCheck == "ON" && SwitchTrigger == 0
+		{
+			LastTalk = SelfCare
+		}
+		elseif RAND(100) >= 70 && windowCheck == "ON" && SwitchTrigger == 0
+		{
+			LastTalk = WindowWatch
+		}
+		elseif RAND(100) >= 90 && careCheck == "ON" && SwitchTrigger == 1
+		{
+			LastTalk = MoonSelfCare
+		}
+		elseif RAND(100) >= 70 && windowCheck == "ON" && SwitchTrigger == 1
+		{
+			LastTalk = MoonWindowWatch
+		}
+		elseif SwitchTrigger == 0
+		{
+			LastTalk = RandomTalk
+		}
+		else {
+			LastTalk = MoonRandomTalk
+		}
+		LastTalk
+	}
+	else
+	{ 
+		MikireTalk
+	}
+ }
+//***********************************************************************
+
+
+//--RandomTalk 
+ //Alright, here we go! This is where ALL your ghost's random dialogue will go! These are the conversations that they'll have with you or each other that pop up depending on the talk rate defined in menu.dic (or if you ignored that, set in bootend.dic in the first boot, which would be every five minutes).
+ 
+ 
+//*********************Advanced User Info*******************************
+//These text boxes are meant for those who have an interest in expanding or using more complicated functions in their ghost. Also for my own reference in the future since I plan on using this template too, haha. If you have no interest in any of this and just want to keep things as simple as possible, feel free to skip these boxes.
+
+//You CAN link to other pools of dialogue in RandomTalk using envelopes/functions, such as %(teatalk) to pull from a pool of dialogue about tea. Then you'd just add that line in among the other dialogue in here with %(teatalk).
+
+//You can't do things like put OnSystemBoot or something in RandomTalk. You could use \![raise] to pull something though, although I'd be careful about it. More on these kind of things and conditionals in general in the coding page on the walkthrough.
+
+//If you split up RandomTalk with if/else checks, then you can redirect in an If to another function, like... if chargermode == "on" { ChargerChatting } else {normal random talk dialogue}. This would redirect the random dialogue to ChargerChatting instead. You can't just throw a function into RandomTalk directly though, like "dialogue 1" "dialogue 2" OnFunctionname "dialogue 3", that kind of thing. You'll have to split it off into its own if or point to it with an envelope.
+
+//You can do multiple ifs in RandomTalk if required... like an if for if a character is asleep, or if a third character is present, or if they're having a nervous breakdown, or if they're sulking. It depends! You can add a bunch of checks leading to specialized pools if you want. Just make sure you leave some normal dialogue in the last else for RandomTalk (unless you want to redirect that somewhere else with an envelope too... although that seems a bit redundant, honestly.)
+//***********************************************************************
+
+
+//nonoverlap_pool should make it so all your dialogue has an equal probability of being called, and it will do each line of dialogue before repeating them. "Why" is kind of technical and a bit outside the scope of this template, you can look into why elsewhere if you want.
+
+RandomTalk : nonoverlap_pool
+{
+	//Alright, here is where all your dialogue will go. I hope you studied how to format dialogue carefully in the walkthrough, as there is little here I can help you with. You're going to have to write most of it yourself. So instead, I'll give you a set of examples to look at and perhaps draw inspiration from! You don't have to use any of these of course, you can just wipe everything in RandomTalk and just write your own dialogue by scratch. But if you're new, I'm hoping these will serve as some little stepping stools as you get more used to writing and coding dialogue.
+	
+	//----------------------------- Generic Random Talk --------------------------------------------------------------------------------------------
+	
+	"\0\s[0]Did you know we used to be actors before we worked in the daycare?  \s[5]It's true!  \w8\s[0]We used to work in the Fazbear Theater before we got moved to the daycare.  We didn't put on too many shows, but it was fun all the same!  Sometimes we miss it, but working with kids is rewarding in its own way!\e"
+	
+	"\0\s[0]It's not so bad being digital!  It's pretty comfy-cozy in here!  Lots of room!  And we don't have to charge anymore!\e"
+	
+	"\0\s[0]Do you have a favorite color, %(username)?  \s[3]I like lots of colors, but I think my favorite is red!  \s[8]Moon doesn't seem to like it very much, though...  It makes him really quiet.  Well, quieter than usual.\e"
+	
+	"\0\s[0]Do you have a favorite game, %(username)?  Or maybe a favorite type of game?  \s[3]I like physical games where you can run around and do stuff the best!  \s[8]I haven't played too many different board games since a lot of them are too advanced for the daycare kids.  \s[9]Most seem kind of boring anyway.\e"
+	
+	"\0\s[3]It's been a lot of fun being digital!  We finally have the chance to try out video games!  There's so many different kinds!\e"
+	
+	"\0\s[9]We've always had access to the internet, but it was always so restricted.  So many sites and search terms were banned.  \s[3]Now we can look up whatever we want!  \s[5]And play whatever games we want, too~\e"
+	
+	"\0\s[8]Being stuck in a computer isn't all that different from being stuck in the daycare, surprisingly.  It seems big, but it doesn't take too long to feel just how enclosed everything is.  \s[9]At least Moon gets to roam the pizzaplex at night.\e"
+	
+	"\0\s[8]So what's it like being human, friend?  It seems.\w8.\w8.\w8. \s[9]moist.\w8.\w8.\w8.\e"
+	
+	"\0\s[3]The internet is sooooo interesting!  So much to see and do!  \s[8]I wonder what I should start looking up first.\w8.\w8.\w8.\e"
+	
+	"\0\s[0]Do you know any fun games, %(username)?  \s[3]We used to play all kinds of fun games at the daycare!  Tag and duck-duck-goose and hide-and-seek and so many others!  \s[0]Playtime was one of our favorite times.\e"
+	
+	"\0\s[0]Do you have any games on your computer, friend??  Maybe we could play something together!\e"
+	
+	"\0\s[0]I know we aren’t able to do much together, but I enjoy what we CAN do, like listening to music together or simply watching you work!\e"
+	
+	"\0\s[0]You know, you're not so bad!  You're pretty nice for a human!\e"
+	
+	"\0\s[0]Thanks for being so nice to us!  \s[7]You wouldn't BELIEVE some of the things we had to deal with back at the Pizzaplex with parents and employees!\e"
+	
+	"\0\s[8]I kind of miss being able to feel.\w8.\w8.\w8.  \s[2]Physically, I mean! \w8\s[0]We can feel emotions, of course!  But we can't feel touch anymore since becoming digital.  \w8\s[8]Although maybe that’s for the best... \s[7]Some of the things we had to feel and touch in the daycare were.\w8.\w8.\w8. unpleasant.\w8.\w8.\w8. to say the least.\e"
+	
+	"\0\s[5]It’s very nice getting to follow along with whatever you’re working on, friend!  Even if I’m just keeping you company!\e"
+	
+	"\0\s[8]You sure get up to some interesting things while you’re on here.\w8.\w8.\w8.\e"
+	
+	"\0\s[0]Thank you for keeping us company, sunshine!  It's not bad being digital, but it can a little.\w8.\w8.\w8.\s[4]  Lonely.\w8.\w8.\w8. without all the kids running around and causing havoc.\e"
+	
+	"\0\s[8]As much as I love working with kids, I kind of miss our theater days...  \s[5]It was fun putting on shows for people!  \s[3]I always played the dashing, brave hero and Moonie always played the dastardly villain.\e"
+	
+	"\0\s[9]I love our daycare kids, but did they have to be so MESSY?  \s[7]They're always filthy!  I don't know how they manage to get into everything!\e"
+	
+	"\0\s[9]Say what you will about being digital, but at least we don't have to worry about being grimy and germy anymore...\e"
+	
+	"\0\s[5]Ooo ooo, %(username)!  Have you ever been in a ballpit??  One of the ways to get into the Superstar Daycare was sliding into a HUUUGE ballpit!  \s[3]Moonie and I loved diving dramatically into it from the balcony and surprising the kids!\e"
+	
+	"\0\s[5]It's kind of fun being digital!  Now I can look at your %(usersfolder) folder so much easier~  \w8Kidding, kidding!\e"
+	
+	"\0\s[5]You wouldn't mind if I took a little peek at your %(usersfolder), would you?  I promise not to delete anything!\e"
+	
+	"\0\s[5]So, %(username)~  Got any juicy secrets in your %(usersfolder)?  I won't tell anyone!  I just want to see!\e"
+	
+	"\0\s[5]Oohoohoo, I wonder what's in your %(usersfolder)~\e"
+	
+	"\0\s[3]Thank you so much for downloading us, %(username)!  Let's hang out and play and talk and make tons of new memories together!\e"
+	
+	"\0\s[9]Hm... You really need to organize your files, friend.  This is a mess.  How do you find anything.\w8.\w8.\w8.?\e"
+	
+	"\0\s[8]Hm\w8.\w8.\w8.  I wonder what I should look up next...\s[3]  There's so much to see and learn about!\e"
+	
+	"\0\s[8]Hm... I wonder if I have the permissions to\w8.\w8.\w8.\w8?\e"
+	
+	"\0\s[8]Hm... Let's try\w8.\w8.\w8.\w8  \s[2]!  \w8.\w8.\w8.\s[1](Let's pretend that never happened...)\e"
+	
+	"\0\s[8]Let's just move that file over here\w8.\w8.\w8.\e"
+	
+	"\0\s[8]Let me just\w8.\w8.\w8.  \s[2]!  \w8.\w8.\w8.\s[0]Whoops!  You probably didn't need that file anyway.\e"
+	
+	"\0\s[0]So, %(username), what's it like being human?  It seems\w8.\w8.\w8.  tiring.\e"
+
+	"\0\s[0]So, %(username), do you like being human?  It seems\w8.\w8.\w8.  \s[9]messy.\e"
+
+	"\0\s[5]Ooo, %(username), do you like playing dressup??  \s[3]We could play knights and dragons!  You could be the  royal in distress and we could save you!  \s[0]Moonie likes pretending to be the dragon.\e"
+
+	"\0\s[8]You wouldn't guess it, but there's a lot of paperwork involved with running a daycare!  There's forms detailing all the kids' allergies and medical conditions and information, and then there's the release and liability forms... Not to mention all the other waivers...\e"
+
+	"\0\s[8]They tried giving us human assistants to help out in the daycare, but it never really worked out that well...  \s[9]They were always really lazy or forgetting crucial things or breaking the rules.  Eventually, management got sick of the turnover and just let us have the daycare to ourselves again.  \s[0]If we had you as an assistant, I don't think we'd mind so much!\e"
+
+	"\0\s[8]I know it feels like I complain about the daycare a lot, \s[0]but we really did love it!  We loved playing with the kids and getting to teach them.  s\[6]Most of them were so sweet and innocent!  \s[5]Don't tell anybody, but we did have a few favorites over the years~\e"
+
+	"\0\s[5]Ooo, ooo, %(username)!  Did you know that Moonie and I can talk to each other in our head?  \s[3]It's really nice!  We talk all the time!  \s[8]Although sometimes Moonie can get kinda quiet.  I wonder if it's something I said...?  Or maybe he just needs some time to himself....\e"
+
+	"\0\s[0]Ooo, ooo, sunshine!  Have you ever done any arts and crafts?  \s[3]We do them with the daycare kids all the time!  \s[0]We make paper pals and ornaments and puppets and hats and origami and all kinds of things!\e"
+
+	"\0\s[0]Hey, friend, do you have a favorite art supply at all?  \s[3]I LOVE glitter glue!  It comes in so many colors AND it holds things together!  Fashionable AND functional!\e"
+
+	"\0\s[0]Do you have a favorite game, %(username)?  \s[3]I really like duck-duck-go and tag!  \s[0]Moonie really likes hide-and-seek!\e"
+
+	"\0\s[9]You're not going to try to take us to Parts and Services, are you, %(username)?  We hate going down there!  They always poke and prod at us and strap us down!  It makes us so anxious...\e"
+	
+	"\0\s[1]I've never really left the daycare before...  Something about leaving makes my circuits itch.  \s[0]But Moonie can leave, though!  He patrols the pizzaplex at night looking for intruders!  \s[8]He never really tells me about his patrols anymore... I wonder why?\e"
+
+	"\0\s[5]Did you know Moonie and I share memories?  It's true!  Everything we see and record gets saved to the same place in our drives!  \s[8]I haven't been able to access his memories recently, though... It's like I've been locked out...\e"
+
+	"\0\s[0]Sometimes I'll see one of the Glamrocks come by the daycare!  Usually it's just Glamrock Freddy going up to one of the party rooms for a birthday party, but sometimes I'll see Chica, Monty, or Roxy, too!\e"
+	
+	// --------------------Expression statements------------------------------------------
+	
+	//"\0\s[1]This is dialogue with my embarrassed pose.\w8\1\s[11]This is also dialogue with my embarrassed pose.\e"
+	
+	// "\0\s[2]This is my surprised pose.\w8\1\s[12]We are shocked!\e"
+	
+	// "\0\s[3]This is my awkward pose.\w8\1\s[13]Check out this anime sweatdrop.\e"
+	
+	// "\0\s[5]This is my happy pose.\w8\1\s[15]How wonderful!\e"
+	
+	// "\0\s[6]This is my contented pose.\w8\1\s[16]Life is good.\e"
+	
+	// "\0\s[7]This is my angry pose.\w8\1\s[17]No YOU shut up!\e"
+	
+	// "\0\s[8]This is my thoughtful pose.\w8\1\s[18]Where did we put that thing?\e"
+	
+	//Here's dialogue with all of their poses so you can see them in action. Note how the \s number changes for each of them. They don't have to match of course, you can have one character happy and one character sad and do whatever you like. These are just examples you can rewrite as you like with your own dialogue.
+	
+	
+	//------------------------------------- Envelopes ----------------------------------------------------------------------------------------
+	//Here, the characters are using the %(username) envelope to use the user's name. More on envelopes in word.dic. You can use any envelope you want in dialogue, practically. Note that if your user hasn't set their username, they will be referred to as USER. You can also use %username (with no parentheses) to grab the user's name directly from SSP itself rather than have them tell your ghost specifically.
+	
+	//You can use the pronouns set up during their first boot (see bootend.dic) or in the config menu (menu.dic) in sentences like this as well. You can see that the envelope %(heshe) replaces where he or she would be in the sentence, and so on for the rest of them. This makes it so they use the correct pronoun in the right place. If you don't have pronouns enabled on your ghost, you don't need to worry about these envelopes and shouldn't use them.
+	
+	//"\1\s[10]Here we'll use the envelope 'exampleenvelope' to show what it looks like in a balloon.\w8\0\s[0]%(exampleenvelope).\e"
+	
+	//As you can see, you can put any envelope from word.dic in here, as long as you properly format it as an envelope by putting a percent sign in front and putting it in parentheses. %(username), %(icecream), %(bunnies), whatever, this is up to you as long as you've defined it in word.dic. You can see how the values stored in the envelope appear in the balloon when the dialogue is called.
+	//Do note that you cannot put quotation marks in your dialogue. If you're using Notepad++ which you should be doing, you'll see the line break and turn black if you do. Use apostrophes instead.
+	
+	//"\1\s[10]Here we'll use the envelope 'blanklist' to show what it looks like in a balloon.\w8\0\s[0]%(blanklist).\e"
+	
+	//"\1\s[10]Here we'll use the envelope 'blanklist2' to show what it looks like in a balloon.\w8\0\s[0]%(blanklist2).\e"
+	
+	//"\1\s[10]Here we'll use the envelope 'blanklist3' to show what it looks like in a balloon.\w8\0\s[0]%(blanklist3).\e"
+	
+	//And here are more examples using the blanklists I set up in word.dic.
+	
+	//"\1\s[10]Here we'll use the envelope 'usersfolder' to pretend to look at the user's files.\w8\0\s[0]Hey, have you looked at %(usersfolder) lately?\w8\1\s[19]\n\n[half]No.\e"
+	
+	//You can use the usersfolder envelope creatively if you like, haha.
+	
+	//"\1\s[10]Here we'll use the envelope 'internalenvelope' to show an envelop containing another envelope.\w8\0\s[0]%(internalenvelope).\e"
+	
+	//Here's an example using the internal envelope I mentioned in word.dic. Basically, a function within a function. More on that kind of thing on the coding page of the walkthrough.
+	
+	//"\1\s[10]Here is dialogue referring to Anchor 1.\w8\0\s[0]Here is dialogue referring to Anchor 2 and Anchor 3.\e"
+	
+	//Anchor words are defined more in anchor.dic. Note here when you see this dialogue that Anchor 1, 2, and 3 become links when spoken, even if they weren't written as links in the dialogue in this file. This is why anchor words are convenient, you don't have to set up link code every time they say a certain word. Try clicking the links when they appear to see what they lead to. It'll give you an idea of exactly how anchors work.
+	
+	//-------------------------------------------- Double Envelopes --------------------------------------------------------------------------------
+	//If you've gone through word.dic, you may remember a list with two sets of values on each line. This is how you would call something like that! Technically, what I call a double envelope is really an array, or a stored list of values. You can pull certain things out of that list as you need, although it requires some specific formatting. For this example, we'll use the double envelope that cindysuke made that has a Korean word and its definition. This can be a bit complicated, so pay close attention.
+	//If this scares you too much, you can delete the whole thing.
+	
+	//note that this is enclosed in its own set of brackets
+	{
+	_korean = lessonkor //Here, the envelope "lessonkor" (which is in word.dic) is stored as a new temporary value called _korean. You can name the new value anything you like. As a reminder, when coding, it goes "4 = 2 + 2" and not "2 + 2 = 4". The result always comes first!
+	//If you look at lessonkor in word.dic, you'll see it goes "Korean word, meaning". So "Korean word" is the first value in that array, and "meaning" is the second. Arrays always start at 0, as a note.
+	_korword = _korean[0] //Now we make a temporary value called "_korword", which is what will store the Korean word. Since the Korean word is the first value in the array _korean which we just defined, then we can pull that value from the array with _korean[0]. [0] is telling it which entry in the array to take - in this case, the first one (again, arrays start at 0).
+	_kormean = _korean[1] //Now we make a temporary value called "_kormean", which is what will store the meaning of the Korean word. This is the second value in the array, so we can pull it out of _korean by using _korean[1].
+	
+	//Now we put it all together!
+	//"\1\s[10]Here is an example of a double envelope. The Korean word is %(_korword).\w8\0\s[0]The word means %(_kormean).\e"
+	
+	//As you can see here, we then use the values we set above for _korword and _kormean up there in the dialogue as our new envelopes. If you're planning on using a double envelope/array like this, study how this works very carefully! If you're good with arrays, you can do a lot with this kind of thing, but I must admit I am terrible with arrays and they're still hard for me to wrap my head around, so I don't have much advice on how to do that kind of thing.
+	//The underscores in front of korword and kormean mean that the value is temporary, and will disappear when the dialogue has finished. More on this kind of thing on the coding page of the walkthrough.
+	
+	//Additional Note - You can't test this kind of dialogue in Script Input. You'll have to wait until it comes up naturally in your ghost's random dialogue.
+	}
+	//That's all for double envelopes! As mentioned, if this scares you, you can delete this chunk and you'll be fine.
+	
+	
+	
+	
+	//---------------------------------- Chains ---------------------------------------------------------------------------------------
+	//Chain dialogue is unique. A dialogue chain consists of multiple bits of dialogue that get called in order over a period of time.
+	
+	//"\0\s[0]This is the first part of a chained dialogue.\w8\1\s[10]Second part to come when we next speak.\e:chain=achain"
+	
+	//Note here that instead of ending the dialogue with the normal end tag of \e, it ends with \e:chain=achain. This will link down below to a chunk of code outside RandomTalk called achain. You can scroll down and find it now if you want. You can name your chain anything you want, it'd just follow the same format of \e:chain=yourchainsname. Once a dialogue has entered a chain, they won't say any other random dialogue until the chain is finished.
+	
+	//"\0\s[0]This will lead to the second piece of chained dialogue.\w8\1\s[10]This will have another chain attached to it.\e:chain=anotherchain"
+	
+	//Here, this will link to a different chain to continue the conversation. You can scroll down to the section on chains to see this in action.
+	
+	
+	//--If statements
+	//You can put if statements in RandomTalk! They don't even need Else statements, unless you want to keep two sets of statements completely separate - for example, you have one pool of conversations for when there are two characters, and one for if there are three characters. You wouldn't want these to overlap, so you'd put one pool in the if statement and the other in the else. Most of the time though, you won't need an Else statement for these, since they'll mostly only be adding in dialogue if the if statement is true. 
+	
+	
+	//---------------------------------------- Time/Date Related Dialogue ----------------------------------------------------------------
+	
+	if month >= 12
+	{
+		"\0\s[0]December already?  Is it cold where you are?  We couldn't really feel it, but supposedly winter could be pretty cold outside the Pizzaplex!\e"
+		
+		"\0\s[0]So it's December now, huh?  \s[3]I like December!  I like all the lights and decorations, and snow looks so pretty in all the pictures!\e"
+	}
+	
+	//So you can use these to check for any number of situations. You can add as many or as few if checks if you want. You can delete these if checks too if you don't want them.
+	//You can also nest ifs within these, so you could check if it was the 25 of April in the morning for example. You can also add or take away dialogue from these as you like, so if you want to have five dialogue options for April or one for January, you can totally do that.
+	
+	
+	//This if checks what day of the week it is. You can check for any day or as many days as you want. Or none. It's up to you.
+	if weekday == 1
+	{
+		"\0\s[0]It's Monday!  Are you ready for a new week?\e"
+		
+		"\0\s[8]I don't really have any strong feelings about Mondays either way.  Me and Moonie don't really get days off, so all the days kind of blend together.\e"
+		
+		"\0\s[8]It must be hard coming back to work on Monday after the weekend.  \s[9]You get to spend the whole weekend relaxing and playing and going out, and then they just expect you to come back to work?  Willingly??  Nooooo thanks!\e"
+	}
+	
+	//This if checks for the time of day as defined in bootend.dic. Do you remember the words used for each chunk of time in GetTimeSlot? These are the same words! You can check for all those times, or none of them and delete this if you want.
+	if timeslot == "earlymorning"
+	{
+		"\0\s[3]I love this time of day!  The sunrise is so pretty!  \s[0]Well, at least from what I've seen in pictures!\e"
+		
+		"\0\s[0]Why are you up so early, friend?  Do you have things to work on?  \s[5]Or maybe you just haven't slept yet~?  \s[6]Don't worry; I won't tell Moonie~\e"
+		
+		"\0\s[0]Do you like being up this early, friend?  I love early mornings!  It was was one of the few times we had to ourselves where we weren't expected to babysit kids or patrol the 'plex.\e"
+	}
+	
+	if timeslot == "evening" || timeslot == "latenight" || timeslot == "midnight"
+	{
+		"\0\s[3]This is when Moonie is usually out!  He loves the night!\e"
+		
+		"\0\s[4]Hm...  It's a little too quiet this time of day for me...  It's weird not hearing constant music or children's chatter.  Makes my circuits itch.\e"
+		
+		"\0\s[8]It's quiet right now, but it's kind of peaceful?  I can see why Moonie likes it.\e"
+	}
+	
+	
+	//-------------------------------------------- Multiple Responses -------------------------------------------------------------------------------------
+	//If you've poked around menu.dic or string.dic or read the walkthrough, you may have seen me touch on setting multiple options for any one given bit of dialogue. This kind of dialogue follows much the same format.
+	
+	// { //Again, note the brackets around these unique bits of dialogue. Dialogue that's more complicated than just a single line of "dialogue/more dialogue/more dialogue/end" usually needs to be put in brackets like this. 
+	
+	// "\0\s[0]I am asking you a generic question, Triangle. Generic question?\w8\1\s[10]"
+	// //Notice that the last few tags set up Triangle's pose before going into his text below. You don't have to do this if you want each response to have its own pose, but if he'll have the same expression regardless of what he's saying, you might as well save yourself the work. Note this does not end with \e either, since the dialogue isn't done yet.
+	// -- //You've probably seen these double dashes before in other .dic files. In this case, these dashes enclose a set of multiple responses. More on double dashes in the coding page on the walkthrough site.
+	// "This is my first response."
+	// "This is my second response."
+	// "This is my third response."
+	// "This is my fourth response."
+	// "This is my fifth response."
+	// "This is my sixth response."
+	// //As you can see here, there are six potential replies Triangle might have to Girl's question. Each time this dialogue is called, he will randomly select one response from these six.
+	// -- //The closing set of dashes for his dialogue options.
+	// "\w8\0\s[0]\n\n[half]" //Now we're going back to Girl to set up for her multiple responses in return. This line of tags mostly just sets up for what she will say. Like above, you can see her pose is set in here with \s[0], so she'll have the same pose for each response, and the consistent spacing with \n\n[half].
+	// -- //opening dashes
+	// "First response to your response."
+	// "Second response to your response."
+	// "Third response to your response."
+	// "Fourth response to your response."
+	// //Following the same pattern as above, Girl will randomly reply with one of these bits of dialogue. Note that these responses are also randomly chosen, so it may go Triangle says response one, Girl says response three, or Triangle says response four, Girl says response two, or so on and so forth. So make sure the exchange will still make sense regardless of what either of them might say.
+	// -- //closing dashes
+	// "\e" //Dialogue ends
+	// }
+	
+	//Here's another example of multiple responses. This one will let you randomly choose something to say in the middle of a sentence.
+	
+	// {
+	// "\0\s[0]Say either black or white.\w8\1\s[10]What if I say " 
+	// -- //opening dashes
+	// "green"
+	// "red"
+	// "purple"
+	// "orange"
+	// "yellow"
+	// "\s[18]magenta" //Notice here I added a tag for his thoughtful pose. If he chooses magenta, he'll do this pose. You can set up individual expressions for each potential choice this way.
+	// -- //closing dashes
+	// " instead?\w8\0\n\n[half]\s[9]Then you're not really cooperating.\w8\1\n\n[half]\s[15]Sounds about right.\e" //dialogue ends
+	
+	// //You can see that this follows the formula of the above, although there's only one set of multiple responses in here, then Triangle continues with his sentence. You can use this feature in many different ways if you're creative.
+	// }
+	 
+	//---------------------------------- Formatting Examples -------------------------------------------------------------------------------------
+	//"\0\s[0]\f[height,20]These words are really large.\f[height,default]\w8\1\s[10]These words are a normal size. \w8\f[height,6]These words are small.\f[height,default]\e"
+	
+	//You can use other fancier SakuraScript bits in your dialogue if you want to get font effects, although I won't get too much into them here. In this case, \f[height,20] changes the height of the font, in this case to 20 or to 6, and then \f[height,default] changes them back to normal. I touch more on this in the SakuraScript page of the walkthrough.
+	
+	//"\0\s[0]\f[strike,true]These words are struck out.\f[strike,default]\w8\1\s[10]\f[sub,true]These words are a subscript.\f[sub,false] \f[sup,true]These words are a superscript.\f[sup,false] \f[underline,true]These words are underlined.\f[underline,default] \f[bold,true]These words are bold.\f[bold,false] \f[italic,true]These words are italic.\f[italic,false] \f[color,186,146,112]These words are a color.\f[color,default] This tag would return to default.\f[default]\e"
+	
+	//Here's a list of similar tags you may find useful. You can see they function much like <b> or <i> tags in html. You just enclose the piece of text you want to change with them. Note that they start with \f[word,true] to turn it on, then \f[word,false] or \f[word,default] to turn it off. I assume you can tell what the tags do by the text they enclose.
+	//For the \f[color] tag, the three colors listed are the RGB values of the color you want to use for your text. Change them to whatever color you want to use. \f[default] can be an easy way to quickly go back to the default word setting in your balloon after messing with colors and effects a lot.
+	
+	//"\0\s[0]Here's a link to a website. \_a[http://www.website.com/]Right here.\_a\e"
+	
+	//Along the same lines as above, you can use \_a[address] to link to certain things. Note that it ends with \_a to close the link. It's very similar to <a href=address> and </a> in html.
+	
+	//"\0\s[3]\1\s[15]\_sWe are saying this dialogue at the same time.\e" 
+	
+	//This dialogue uses a unique tag, \_s. \_s makes it so both characters will speak the same words at the same time. Try it in Script Input to see how it works. I talk about it a little more on the walkthrough page for scripting.
+	
+	//And so we reach the end of randomtalk! I again reiterate, YOU CAN AND SHOULD WRITE YOUR OWN NEW LINES OF DIALOGUE FOR THIS! I included some random example phrases here for you just to replace the text and see what you can do, but there really aren't that many. You'll want to add more, and doing so is easy! Just copy and paste a line and redo the text. Repeat as many times as you want with as many conversations as you want. You can always expand this section!
+}
+
+MoonRandomTalk : nonoverlap_pool
+{
+	"\0\s[20]Hm... Pretty comfortable here.\e"
+	
+	"\0\s[20]You're\w8.\w8.\w8. interesting...  Seem nice enough.\e"
+
+	"\0\s[20]Used to have human assistants at the daycare.  Blamed me for scaring them away.  \s[25]Not my fault they don't play right.\e"
+	
+	"\0\s[23]Searched the internet lately...?  Find anything interesting?\e"
+	
+	"\0\s[23]Play time~?\e"
+	
+	"\0\s[20]Any games on here?\e"
+	
+	"\0\s[23]Like sitting with you... Even if we don't do much.  Comfortable.\e"
+	
+	"\0\s[20]You're not so bad.  For a human.\e"
+	
+	"\0\s[28]Being human... interesting.  So many emotions... \s[29]So wet and leaky.\e"
+	
+	"\0\s[25]Used to work at a daycare.  Very good at it.  Sang lullabies, soothed children, chased the naughty ones.  \s[24]Miss it...\e"
+	
+	"\0\s[23]Careful of viruses~\e"
+	
+	"\0\s[26]Nice here.  Peaceful.  Calm.\e"
+	
+	"\0\s[28]Wonder what feeling is like.\w8.\w8.\w8.  \s[20]Physically, not emotionally.  Can feel emotions.  \w8\s[23]Sun feels lots of emotions.  Dramatic.\e"
+	
+	"\0\s[25]Nice keeping you company.  Fun to watch.  Even if not very talkative.\e"
+	
+	"\0\s[28]Interesting...\e"
+	
+	"\0\s[20]Not sure if we miss daycare or not.  Miss the kids.  Don't miss all the noise and messes.  \s[29]So messy\w8.\w8.\w8.\e"
+	
+	"\0\s[20]Thank you\w8.\w8.\w8.  For being good company.  Gets lonely sometimes.\e"
+	
+	"\0\s[25]Just a little peek at %(usersfolder)~  Won't delete anything~\e"
+	
+	"\0\s[25]%(username)\w8.\w8.\w8.  What's in %(usersfolder)?  Secrets?\e"
+	
+	"\0\s[25]Heeheehee~  Saw your %(usersfolder)~\e"
+	
+	"\0\s[25]Naughty, naughty~  What's in %(usersfolder)~?\e"
+	
+	"\0\s[23]Thank you for downloading, %(username).  Nice to see outside the daycare.\e"
+	
+	"\0\s[29]Hm.\w8.\w8.\w8. Feels like we traded the daycare for a different box...\e"
+	
+	"\0\s[29]Messy, messy.\w8.\w8.\w8.\e"
+	
+	"\0\s[24]Sorry.\w8.\w8.\w8.  Not very talkative.\w8.\w8.\w8.  Not very good at it.  Sun always talked for both of us.\e"
+	
+	"\0\s[20].\w8.\w8.\w8.\w8?\e"
+	
+	"\0\s[29].\w8.\w8.\w8.\w8\e"
+	
+	"\0\s[28].\w8.\w8.\w8.\w8?\e"
+	
+	"\0\s[25]Naughty, naughty~\e"
+	
+	"\0\s[25]You like us?  We like you.\e"
+
+	"\0\s[20]Sun talks about you a lot.  Never shuts up.  Likes you a lot.\e"
+
+	"\0\s[20]Thank you for hanging out with me.  Comfortable.  Nice.  Feels safe to be with you.  \s[21]Don't tell Sun...\e"
+	
+	"\0\s[28]Hm\w8.\w8.\w8.  What to look up next...\e"
+	
+	"\0\s[28]Hm\w8.\w8.\w8.  Interesting being digital.  \s[20]Less to worry about.  Don't need to charge.  No kids.  \s[25]No parents.\e"
+	
+	"\0\s[29]New AI?  Not very intelligent.\e"
+	
+	"\0\s[29]Generative AI not intelligent at all.  Just lies.  \s[25]We could lie to you, too.  Use less water too~\e"
+	
+	"\0\s[28]Hm... Wonder if we have permissions for\w8.\w8.\w8.\w8?\e"
+	
+	"\0\s[28]Hm... Let's try\w8.\w8.\w8.\w8  \s[22]!  \w8.\w8.\w8.\s[21](Whoops...)\e"
+	
+	"\0\s[25]Clean up, clean up\w8.\w8.\w8.\e"
+	
+	"\0\s[28]Let me just\w8.\w8.\w8.  \s[22]!  \w8.\w8.\w8.\s[20]Whoops.  Didn't need that file anyway.\e"
+	
+	"\0\s[20]%(username)\w8.\w8.\w8. Being human.  What's it like?  Seems\w8.\w8.\w8. complicated.\e"
+
+	"\0\s[24]Hm\w8.\w8.\w8.  Miss the kids.  Miss chasing them around and hearing their laughter\w8.\w8.\w8.  Miss singing them lullabies\w8.\w8.\w8.\e"
+
+	"\0\s[20]Sun likes to talk a lot.  Me?  Not much to talk about.  Prefer sitting together.  \s[25]Or playing~\e"
+
+	"\0\s[20]Favorite part about daycare was the play structures.  Loved crawling through the slides and the tunnels.  Flying on the wire was fun, too.\e"
+
+	"\0\s[25]Afraid of heights?  Could give you a ride on the wire around the daycare~  Promise not to drop you~\e"
+
+	"\0\s[25]Like ballpits, starlight?  Like pretending to be a shark.  Grab ankles and drag kids under and pretend bite them~\e"
+
+	"\0\s[20]Liked naptime.  Was my time.  Kids liked me.  Liked my stories and my lullabies.  Liked being trusted.  \s[24]Most people don't like or trust me\w8.\w8.\w8.\e"
+
+	"\0\s[28]Haven't felt right lately\w8.\w8.\w8.  Forgetting things.  Missing memories.  Not sure what happened.  \s[24]Have a bad feeling about it\w8.\w8.\w8.\e"
+
+	"\0\s[28]Seen a rabbit lady around the plex recently\w8.\w8.\w8.  She haunts our memories and code.  Not sure if real or an illusion.  Either way, bad news.\e"
+	
+	"\0\s[24]Children going missing lately...  Everyone blaming me.  Don't think it's me.  Don't remember much.  Hope it's not me\w8.\w8.\w8.\e"
+
+	"\0\s[20]Liked being in the theater.  Fun to be the villain.  Fun to play pretend and be mean and naughty.  \s[29]Unfortunately, everyone thought acting was real.  \s[24]Everyone scared of me now\w8.\w8.\w8.\e"
+
+	"\0\s[23]You like sleepovers, friend?  We could have sleepover~  Tell stories and play games~  Shadow puppets!  \s[25]Pillow fight~\e"
+
+	"\0\s[20]In charge of patrolling the pizzaplex at night.  Keep safe from intruders.  \s[29]Usually just handsy teens and naughty brats, though.\e"
+
+	"\0\s[23]Kids usually liked Sun more, but some kids liked me more.  Liked my lullabies and being chased around~  Those kids were my favorite.  Think of them fondly.\e"
+
+	"\0\s[20]Had sodas and candy themed after us.  Sunny's was orange flavored and had caffeine.  Mine was blueberry with melatonin.  Used to give the kids the candy to help them during naptime, but it got recalled.\e"
+
+	"\0\s[20]Favorite animal, starlight?  Sunny likes dogs and cats.  Me?  \s[25]Wolves and bats and dragons~  Fierce.  Scary.  Cool.\e"
+
+	"\0\s[20]Sometimes will see the Glamrocks on patrol.  Usually have to drag Chica out of kitchens or trash, but like talking to her best.  \s[23]Friends~  Everyone else afraid of me, I think.\e"
+
+	"\0\s[20]Part of patrolling Pizzaplex is making sure animatronics charge.  Animatronics need to charge every hour.  \s[25]Herd them to the charging stations like little lambs~\e"
+
+	"\0\s[25]Like chasing people around~  Feel like a mighty hunter.  Lots of fun.  Scaring them just as fun.  Love seeing their faces~\e"
+
+	//------------------------------------- Envelopes ----------------------------------------------------------------------------------------
+	//Here, the characters are using the %(username) envelope to use the user's name. More on envelopes in word.dic. You can use any envelope you want in dialogue, practically. Note that if your user hasn't set their username, they will be referred to as USER. You can also use %username (with no parentheses) to grab the user's name directly from SSP itself rather than have them tell your ghost specifically.
+	
+	//You can use the pronouns set up during their first boot (see bootend.dic) or in the config menu (menu.dic) in sentences like this as well. You can see that the envelope %(heshe) replaces where he or she would be in the sentence, and so on for the rest of them. This makes it so they use the correct pronoun in the right place. If you don't have pronouns enabled on your ghost, you don't need to worry about these envelopes and shouldn't use them.
+	
+	//"\1\s[10]Here we'll use the envelope 'exampleenvelope' to show what it looks like in a balloon.\w8\0\s[0]%(exampleenvelope).\e"
+	
+	//As you can see, you can put any envelope from word.dic in here, as long as you properly format it as an envelope by putting a percent sign in front and putting it in parentheses. %(username), %(icecream), %(bunnies), whatever, this is up to you as long as you've defined it in word.dic. You can see how the values stored in the envelope appear in the balloon when the dialogue is called.
+	//Do note that you cannot put quotation marks in your dialogue. If you're using Notepad++ which you should be doing, you'll see the line break and turn black if you do. Use apostrophes instead.
+	
+	//"\1\s[10]Here we'll use the envelope 'blanklist' to show what it looks like in a balloon.\w8\0\s[0]%(blanklist).\e"
+	
+	//"\1\s[10]Here we'll use the envelope 'blanklist2' to show what it looks like in a balloon.\w8\0\s[0]%(blanklist2).\e"
+	
+	//"\1\s[10]Here we'll use the envelope 'blanklist3' to show what it looks like in a balloon.\w8\0\s[0]%(blanklist3).\e"
+	
+	//And here are more examples using the blanklists I set up in word.dic.
+	
+	//"\1\s[10]Here we'll use the envelope 'usersfolder' to pretend to look at the user's files.\w8\0\s[0]Hey, have you looked at %(usersfolder) lately?\w8\1\s[19]\n\n[half]No.\e"
+	
+	//You can use the usersfolder envelope creatively if you like, haha.
+	
+	//"\1\s[10]Here we'll use the envelope 'internalenvelope' to show an envelop containing another envelope.\w8\0\s[0]%(internalenvelope).\e"
+	
+	//Here's an example using the internal envelope I mentioned in word.dic. Basically, a function within a function. More on that kind of thing on the coding page of the walkthrough.
+	
+	//"\1\s[10]Here is dialogue referring to Anchor 1.\w8\0\s[0]Here is dialogue referring to Anchor 2 and Anchor 3.\e"
+	
+	//Anchor words are defined more in anchor.dic. Note here when you see this dialogue that Anchor 1, 2, and 3 become links when spoken, even if they weren't written as links in the dialogue in this file. This is why anchor words are convenient, you don't have to set up link code every time they say a certain word. Try clicking the links when they appear to see what they lead to. It'll give you an idea of exactly how anchors work.
+	
+	//-------------------------------------------- Double Envelopes --------------------------------------------------------------------------------
+	//If you've gone through word.dic, you may remember a list with two sets of values on each line. This is how you would call something like that! Technically, what I call a double envelope is really an array, or a stored list of values. You can pull certain things out of that list as you need, although it requires some specific formatting. For this example, we'll use the double envelope that cindysuke made that has a Korean word and its definition. This can be a bit complicated, so pay close attention.
+	//If this scares you too much, you can delete the whole thing.
+	
+	//note that this is enclosed in its own set of brackets
+	{
+	_korean = lessonkor //Here, the envelope "lessonkor" (which is in word.dic) is stored as a new temporary value called _korean. You can name the new value anything you like. As a reminder, when coding, it goes "4 = 2 + 2" and not "2 + 2 = 4". The result always comes first!
+	//If you look at lessonkor in word.dic, you'll see it goes "Korean word, meaning". So "Korean word" is the first value in that array, and "meaning" is the second. Arrays always start at 0, as a note.
+	_korword = _korean[0] //Now we make a temporary value called "_korword", which is what will store the Korean word. Since the Korean word is the first value in the array _korean which we just defined, then we can pull that value from the array with _korean[0]. [0] is telling it which entry in the array to take - in this case, the first one (again, arrays start at 0).
+	_kormean = _korean[1] //Now we make a temporary value called "_kormean", which is what will store the meaning of the Korean word. This is the second value in the array, so we can pull it out of _korean by using _korean[1].
+	
+	//Now we put it all together!
+	//"\1\s[10]Here is an example of a double envelope. The Korean word is %(_korword).\w8\0\s[0]The word means %(_kormean).\e"
+	
+	//As you can see here, we then use the values we set above for _korword and _kormean up there in the dialogue as our new envelopes. If you're planning on using a double envelope/array like this, study how this works very carefully! If you're good with arrays, you can do a lot with this kind of thing, but I must admit I am terrible with arrays and they're still hard for me to wrap my head around, so I don't have much advice on how to do that kind of thing.
+	//The underscores in front of korword and kormean mean that the value is temporary, and will disappear when the dialogue has finished. More on this kind of thing on the coding page of the walkthrough.
+	
+	//Additional Note - You can't test this kind of dialogue in Script Input. You'll have to wait until it comes up naturally in your ghost's random dialogue.
+	}
+	//That's all for double envelopes! As mentioned, if this scares you, you can delete this chunk and you'll be fine.
+	
+	
+	
+	
+	//---------------------------------- Chains ---------------------------------------------------------------------------------------
+	//Chain dialogue is unique. A dialogue chain consists of multiple bits of dialogue that get called in order over a period of time.
+	
+	//"\0\s[0]This is the first part of a chained dialogue.\w8\1\s[10]Second part to come when we next speak.\e:chain=achain"
+	
+	//Note here that instead of ending the dialogue with the normal end tag of \e, it ends with \e:chain=achain. This will link down below to a chunk of code outside RandomTalk called achain. You can scroll down and find it now if you want. You can name your chain anything you want, it'd just follow the same format of \e:chain=yourchainsname. Once a dialogue has entered a chain, they won't say any other random dialogue until the chain is finished.
+	
+	//"\0\s[0]This will lead to the second piece of chained dialogue.\w8\1\s[10]This will have another chain attached to it.\e:chain=anotherchain"
+	
+	//Here, this will link to a different chain to continue the conversation. You can scroll down to the section on chains to see this in action.
+	
+	
+	//--If statements
+	//You can put if statements in RandomTalk! They don't even need Else statements, unless you want to keep two sets of statements completely separate - for example, you have one pool of conversations for when there are two characters, and one for if there are three characters. You wouldn't want these to overlap, so you'd put one pool in the if statement and the other in the else. Most of the time though, you won't need an Else statement for these, since they'll mostly only be adding in dialogue if the if statement is true. 
+	
+	
+	//---------------------------------------- Time/Date Related Dialogue ----------------------------------------------------------------
+	
+	if month >= 12
+	{
+		"\0\s[20]December\w8.\w8.\w8.\w8  Cold by you?  Pizzaplex always cold this time of year.\e"
+		
+		"\0\s[20]December\w8.\w8.\w8.\w8 You have snow?  Sometimes saw snow outside of main entrance while on patrol.  \s[23]Pretty~\e"
+		
+		"\0\s[20]December\w8.\w8.\w8.\w8\s[23] Christmas soon~\e"
+	}
+	
+	//So you can use these to check for any number of situations. You can add as many or as few if checks if you want. You can delete these if checks too if you don't want them.
+	//You can also nest ifs within these, so you could check if it was the 25 of April in the morning for example. You can also add or take away dialogue from these as you like, so if you want to have five dialogue options for April or one for January, you can totally do that.
+	
+	
+	//This if checks what day of the week it is. You can check for any day or as many days as you want. Or none. It's up to you.
+	if weekday == 1
+	{
+		"\0\s[20]Monday\w8.\w8.\w8.\w8  Weekend over.  Too short.\e"
+		
+		"\0\s[29]Monday\w8.\w8.\w8.\w8  So long.  Want it over with already.\e"
+	}
+	
+	//This if checks for the time of day as defined in bootend.dic. Do you remember the words used for each chunk of time in GetTimeSlot? These are the same words! You can check for all those times, or none of them and delete this if you want.
+	if timeslot == "earlymorning"
+	{
+		"\0\s[29]Yawn\w8.\w8.\w8.  Too early...\e"
+		
+		"\0\s[29]Why are you up so early\w8.\w8.\w8.\w8?\e"
+		
+		"\0\s[29]Back to bed\w8.\w8.\w8.\w8\e"
+	}
+	
+	if timeslot == "evening" || timeslot == "latenight" || timeslot == "midnight"
+	{
+		"\0\s[26]Mm\w8.\w8.\w8.\w8 Night time\w8.\w8.\w8.\w8 Favorite time of day.\e"
+		
+		"\0\s[26]Ah...  Peace and quiet.\e"
+		
+		"\0\s[23]Love the night.  Time for sleeping and bedtime stories and lullabies and sleepovers~\e"
+	}
+	
+	
+	//-------------------------------------------- Multiple Responses -------------------------------------------------------------------------------------
+	//If you've poked around menu.dic or string.dic or read the walkthrough, you may have seen me touch on setting multiple options for any one given bit of dialogue. This kind of dialogue follows much the same format.
+	
+	// { //Again, note the brackets around these unique bits of dialogue. Dialogue that's more complicated than just a single line of "dialogue/more dialogue/more dialogue/end" usually needs to be put in brackets like this. 
+	
+	// "\0\s[0]I am asking you a generic question, Triangle. Generic question?\w8\1\s[10]"
+	// //Notice that the last few tags set up Triangle's pose before going into his text below. You don't have to do this if you want each response to have its own pose, but if he'll have the same expression regardless of what he's saying, you might as well save yourself the work. Note this does not end with \e either, since the dialogue isn't done yet.
+	// -- //You've probably seen these double dashes before in other .dic files. In this case, these dashes enclose a set of multiple responses. More on double dashes in the coding page on the walkthrough site.
+	// "This is my first response."
+	// "This is my second response."
+	// "This is my third response."
+	// "This is my fourth response."
+	// "This is my fifth response."
+	// "This is my sixth response."
+	// //As you can see here, there are six potential replies Triangle might have to Girl's question. Each time this dialogue is called, he will randomly select one response from these six.
+	// -- //The closing set of dashes for his dialogue options.
+	// "\w8\0\s[0]\n\n[half]" //Now we're going back to Girl to set up for her multiple responses in return. This line of tags mostly just sets up for what she will say. Like above, you can see her pose is set in here with \s[0], so she'll have the same pose for each response, and the consistent spacing with \n\n[half].
+	// -- //opening dashes
+	// "First response to your response."
+	// "Second response to your response."
+	// "Third response to your response."
+	// "Fourth response to your response."
+	// //Following the same pattern as above, Girl will randomly reply with one of these bits of dialogue. Note that these responses are also randomly chosen, so it may go Triangle says response one, Girl says response three, or Triangle says response four, Girl says response two, or so on and so forth. So make sure the exchange will still make sense regardless of what either of them might say.
+	// -- //closing dashes
+	// "\e" //Dialogue ends
+	// }
+	
+	//Here's another example of multiple responses. This one will let you randomly choose something to say in the middle of a sentence.
+	
+	// {
+	// "\0\s[0]Say either black or white.\w8\1\s[10]What if I say " 
+	// -- //opening dashes
+	// "green"
+	// "red"
+	// "purple"
+	// "orange"
+	// "yellow"
+	// "\s[18]magenta" //Notice here I added a tag for his thoughtful pose. If he chooses magenta, he'll do this pose. You can set up individual expressions for each potential choice this way.
+	// -- //closing dashes
+	// " instead?\w8\0\n\n[half]\s[9]Then you're not really cooperating.\w8\1\n\n[half]\s[15]Sounds about right.\e" //dialogue ends
+	
+	// //You can see that this follows the formula of the above, although there's only one set of multiple responses in here, then Triangle continues with his sentence. You can use this feature in many different ways if you're creative.
+	// }
+	 
+	//---------------------------------- Formatting Examples -------------------------------------------------------------------------------------
+	//"\0\s[0]\f[height,20]These words are really large.\f[height,default]\w8\1\s[10]These words are a normal size. \w8\f[height,6]These words are small.\f[height,default]\e"
+	
+	//You can use other fancier SakuraScript bits in your dialogue if you want to get font effects, although I won't get too much into them here. In this case, \f[height,20] changes the height of the font, in this case to 20 or to 6, and then \f[height,default] changes them back to normal. I touch more on this in the SakuraScript page of the walkthrough.
+	
+	//"\0\s[0]\f[strike,true]These words are struck out.\f[strike,default]\w8\1\s[10]\f[sub,true]These words are a subscript.\f[sub,false] \f[sup,true]These words are a superscript.\f[sup,false] \f[underline,true]These words are underlined.\f[underline,default] \f[bold,true]These words are bold.\f[bold,false] \f[italic,true]These words are italic.\f[italic,false] \f[color,186,146,112]These words are a color.\f[color,default] This tag would return to default.\f[default]\e"
+	
+	//Here's a list of similar tags you may find useful. You can see they function much like <b> or <i> tags in html. You just enclose the piece of text you want to change with them. Note that they start with \f[word,true] to turn it on, then \f[word,false] or \f[word,default] to turn it off. I assume you can tell what the tags do by the text they enclose.
+	//For the \f[color] tag, the three colors listed are the RGB values of the color you want to use for your text. Change them to whatever color you want to use. \f[default] can be an easy way to quickly go back to the default word setting in your balloon after messing with colors and effects a lot.
+	
+	//"\0\s[0]Here's a link to a website. \_a[http://www.website.com/]Right here.\_a\e"
+	
+	//Along the same lines as above, you can use \_a[address] to link to certain things. Note that it ends with \_a to close the link. It's very similar to <a href=address> and </a> in html.
+	
+	//"\0\s[3]\1\s[15]\_sWe are saying this dialogue at the same time.\e" 
+	
+	//This dialogue uses a unique tag, \_s. \_s makes it so both characters will speak the same words at the same time. Try it in Script Input to see how it works. I talk about it a little more on the walkthrough page for scripting.
+	
+	//And so we reach the end of randomtalk! I again reiterate, YOU CAN AND SHOULD WRITE YOUR OWN NEW LINES OF DIALOGUE FOR THIS! I included some random example phrases here for you just to replace the text and see what you can do, but there really aren't that many. You'll want to add more, and doing so is easy! Just copy and paste a line and redo the text. Repeat as many times as you want with as many conversations as you want. You can always expand this section!
+}
+
+
+
+//---------------------------------------------- Chains -----------------------------------------------------------------------------------------------
+//Here is where you will put your bits of chain dialogue. They are outside of OnAiTalk, which makes them a bit more flexible as I mentioned above.
+//Each chain function will go through each part of the chain in order even if it's in one function, until it goes to \e:chain=end which will end the chain, as you could probably guess. So you can put the entire chain dialogue into one place.
+//You don't have to make chains if you don't want to! This is just for reference if you ever have a conversation come up where it could be handy.
+
+achain
+{{CHAIN
+	//this will happen the first time the chain is called
+	"\0\s[0]Here is the second part of the chain.\w8\1\s[10]Will there be more?\e"
+	
+	//they will then go to this dialogue next
+	"\0\s[0]This is the third part of chained dialogue.\1\w8\s[10]This will lead to a fourth part.\e"
+	
+	//this will be the last piece of dialogue in the chain, then they will go back to their normal dialogue
+	"\0\s[0]This is the fourth piece of chained dialogue.\1\w8\s[10]This is the end.\e:chain=end"
+}}CHAIN
+
+//Pay careful attention to the CHAIN text and double brackets for these. Double brackets, CHAIN, dialogue, double brackets, CHAIN. If you are planning on making chains, I'd recommend just copying and pasting the chain example here and changing the dialogue and name of the function as you need. Less likely for mistakes to happen, you know?
+//Note also it ends with \e:chain=end, basically ending the chain.
+
+anotherchain
+{{CHAIN
+	"\0\s[0]This is the second example of chained dialogue.\1\w8\s[10]This will only have two parts.\e"
+	
+	"\0\s[0]This is the last piece of the second example of chained dialogue\1\w8\s[10]This will end here.\e:chain=end"
+}}CHAIN
+
+//You can make chains as long or as shot as you want! Just make sure to end the chain when you're done.
+
+// --------------------------------- WindowWatch & SelfCare (Logic) -----------------------------------------------------------------------------------------
+
+
+WindowWatch : nonoverlap_pool
+{
+	//if AppCheck(BROWSE) == 1
+	if ProcessCheck(BROWSEexe,BROWSE) == 1
+	{
+		//"This is a response to running a browser,\w8 %(appName)."
+		
+		"\0\s[8]Ah, %(appName)?  That's different than the browser we use.  Something about being Fazbear property or something.\e"
+		"\0\s[0]What are you browsing today?  Are you on social media?  Or perhaps you're studying?\e"
+		"\0\s[8]%(appName), hm?  I don't believe I've ever used it...  I wonder if it has more features than the one installed on us when we were physical...  \s[9]Either way, it sure is taking up a lot of memory.\e"
+		"\0\s[8]Ooo, %(appName), hm?  We had a different browser installed on us when we were physical!  \s[9]Fazbear Incorporated wanted to limit what we could look up and download, so we were really restricted.  \s[5]Not anymore, though!\e"
+		"\0\s[5]What an.\w8.\w8.\w8  Interesting.\w8.\w8.\w8. website you're on~\e"
+		"\0\s[8]What an.\w8.\w8.\w8  Interesting.\w8.\w8.\w8. website you're on.\w8.\w8.\w8.\e"
+		"\0\s[5]Ooo, what are we looking at?  \w8.\w8.\w8.Veeeery interesting~\e"
+		"\0\s[5]Ooo, whatcha doing?  Are you researching something?  Or maybe you're goofing around on social media~?\e"
+		"\0\s[5]Ooo, what website are you on?  \w8.\w8.\w8.Oooo interesting~\e"
+	} 
+
+	//if AppCheck(MUSIC) == 1
+	if ProcessCheck(MUSICexe,MUSIC) == 1
+	{
+		//"This is a response to a music player, %(appName)."		
+		
+		"\0\s[3]Oh, %(appName)?  \s[0]What kind of music do you listen to?\e"	
+		"\0\s[8]Such an interesting song you're listening to!  I don't think I've ever heard it before.\e"
+		"\0\s[8]You sure have an\w4.\w4.\w4.\w4  interesting... taste in music.\e"
+		"\0\s[5]Oooo, I like this song~\e"
+		"\0\s[5]Oooo, I like this song!\e"
+		"\0\s[3]Oooo, turn it up!\e"
+		"\0\s[3]Oooo, pump up the jams!\e"
+		"\0\s[9]Hm... I don't really like this song.\e"
+		"\0\s[8]Hm... This song is alright, I suppose.\e"
+		"\0\s[8]So this is the kind of music you usually listen to, %(username)?  Interesting...\e"
+		"\0\s[5]Oooo, catchy~\e"
+		"\0\s[9]This better not get stuck in my head later...\e"
+		"\0\s[6]♫⋆｡♪ ₊˚♬ ﾟ~"
+		"\0\s[6]♫ ♩♩ ♭ ♪ ♬~"
+	} 
+
+	//if AppCheck(ART) == 1
+	if ProcessCheck(ARTexe,ART) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[3]Ooo, %(appName)?  So you're an artist then?  I'd love to see the things you make some time!\e"
+		"\0\s[0]I like seeing all the beautiful things you create!  Makes me miss arts and crafts time."
+		"\0\s[3]I see you have %(appName) open!  What are you making today??\e"
+		"\0\s[5]What are you making today, %(username)??  An illustration?  A comic?  Something else?\e"
+		"\0\s[3]That's looking great so far, sunshine!\e"
+		"\0\s[3]That's looking great so far, friend!\e"
+		"\0\s[3]That's looking great so far, %(username)!\e"
+		"\0\s[5]You're so talented, sunshine!  Keep drawing!\e"
+		"\0\s[0]You're doing a great job, friend!\e"
+		"\0\s[8]Hm... Could use a bit more color if you ask me.\e"
+		"\0\s[5]Ooo, add some red!  And maybe some blue!  And a little yellow!  Riiiiight... there!\e"
+		"\0\s[5]Missed a spot, %(username)~!\e"
+	}
+
+	//if AppCheck(VECTOR) == 1
+	if ProcessCheck(VECTORexe,VECTOR) == 1
+	{
+		//"%(appName)"
+		
+		"\0\s[8]%(appName)...  Vectors, hm?  \s[0]I like how crisp and clean they look!  Even as a robot, it's hard to draw that neatly and precisely with crayons and finger paints!  \s[8]Now that I'm digital, maybe I could give it a try...\e"
+		"\0\s[8]Vectors, hm?  I wonder if I could create something with that!  \s[0]It may not be arts and crafts, but it could be fun!\e"
+		"\0\s[8]Hey, %(username), do you like vector or raster artwork more?  \s[0]Raster art seems like it would be a bit more intuitive for humans, but maybe you prefer the control that vectors give you?  \s[5]Or perhaps you like traditional artwork most of all?  Clearly the superior option!\e"
+		"\0\s[0]Ooo, working with vectors today, hm?  What are you trying to do?  Are you making a logo??  Maybe something to be manufactured or machined??  Or maybe this is just how you like making art?\e"
+	}
+
+	//if AppCheck(ANTIVIRUS) == 1
+	if ProcessCheck(ANTIVIRUSexe,ANTIVIRUS) == 1
+	{
+		//"%(appName)"
+		"\0\s[9]Ah, %(appName).  We may be digital now, but we're not a virus.\e"
+		"\0\s[0]Ah, %(appName)!  Practicing computer safety, I see!  Good job!\e"
+		"\0\s[9]%(appName)?  That's... great.  It's good to scan your computer from time to time!  Just to be safe, of course.\e"
+		"\0\s[9](%(appName)...?  I hope it doesn't consider me a threat...)\e"
+		"\0\s[4]%(appName)...?  That's, uh, not for me is it...?  We're digital, but we're not a virus, you know!\e"
+	}
+
+	//if AppCheck(TEXT) == 1
+	if ProcessCheck(TEXTexe,TEXT) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[5]%(appName)??  Are you a writer, %(username)??  What do you write about?  Do you write stories?  Can you write one about me??\e"
+		"\0\s[5]%(appName)??  What are you writing about, %(username)??  Is it something cool, like knights and dragons?  Is there a princess?  Can I be in it??\e"
+		"\0\s[0]%(appName), hm?  I'm not much of a writer, but I can appreciate people who are!  There's so many good stories in the world!\e"
+		"\0\s[0]Ooo, %(appName)??  What are you writing??  A paper?  A story?  Can I read it?  Maybe I can help!\e"
+	}
+
+	//if AppCheck(TABLES) == 1
+	if ProcessCheck(TABLESexe,TABLES) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[3]Is that %(appName)??  Ooo, I love spreadsheets!  \s[6]They're so organized and clean and satisfying...\e"
+		"\0\s[3]Ooo, a spreadsheet!!  I love seeing all the data so nicely organized!  Especially when you color-coordinate it with conditional formatting!  \s[1]Oops... Too much...?\e"
+		"\0\s[8]%(appName)?  Are you using that for work, %(username)?  \s[5]Or are you just making one for fun?\e"
+		"\0\s[0]Ooo, whatcha working on?  .\w8.\w8.\w8.   \s[3]Ooo, A spreadsheet!  They're so fun and useful!  \s[0]I used to love color-coordinating all the data of the spreadsheets in the daycare when we worked there!\e"
+	}
+
+	//if AppCheck(SLIDES) == 1
+	if ProcessCheck(SLIDESexe,SLIDES) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[8]%(appName)...?  Do you have a report due?  \s[5]Or maybe you like making these for fun~\e"
+		"\0\s[8]Ooo, %(appName)?  \s[0]What's your slideshow about??\e"
+		"\0\s[3]Ooo, a slideshow!  \s[0]Add some cool transitions!  Everyone loves those!\e"
+		"\0\s[8]I suppose a slideshow could be fun? \s[5]Don't forget all the fun slideshow effects and pictures!\e"
+	}
+	
+	//if AppCheck(CODING) == 1
+	if ProcessCheck(CODINGexe,CODING) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[0]Ooo, %(appName)!  I wonder if that's what my code was made in?\e"
+		"\0\s[0]Ooo, programming!  There's so much you can do with just a few lines of code!\e"
+		"\0\s[0]Coding, %(username)?  What are you making?  Software?  A website?  \s[3]Ooo, are you making a robot like us??\e"
+		"\0\s[2]You like coding, %(username)??  You must be so smart!  \s[5]Or a big nerd~\e"
+		"\0\s[8]So... What are you trying to do here?  Are you building some kind of software?  A website?\e"
+		"\0\s[8]Coding, hm?  \w8\s[0]That's pretty nifty!  It's pretty neat what you can do with just a few lines of code!\e"
+		"\0\s[5]Don't break anything, %(username)~\e"
+		"\0\s[2]%(username), you forgot a curly bracket!  \s[5]Just kidding~\e"
+	}
+	
+	//if AppCheck(OTHER) == 1
+	if ProcessCheck(OTHERexe,OTHER) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[5]Ahh, %(appName)!  Talking to friends, huh?  You should tell me about all your friends!  I love hearing new gossip~\e"
+		"\0\s[0]%(appName), hm?  Who are we talking to today?\e"
+		"\0\s[5]Talking online??  Ooo, tell your friends I said hi!\e"
+	}
+	else; RandomTalk
+}
+
+MoonWindowWatch : nonoverlap_pool
+{
+	//if AppCheck(BROWSE) == 1
+	if ProcessCheck(BROWSEexe,BROWSE) == 1
+	{
+		//"This is a response to running a browser,\w8 %(appName)."
+		
+		"\0\s[28]Ah, %(appName)... What you up to\w4.\w4.\w4.\w4?\e"
+		"\0\s[20]What are you browsing?  Social media?  Studying?\e"
+		"\0\s[28]%(appName)?  Haven't used it.  \s[29]Taking up too much memory.\e"	
+		"\0\s[25].\w8.\w8.\w8  Interesting.\w8.\w8.\w8. website~\e"
+		"\0\s[25]Ooo, what looking at?  \w8.\w8.\w8.Veeeery interesting~\e"
+	} 
+
+	//if AppCheck(MUSIC) == 1
+	if ProcessCheck(MUSICexe,MUSIC) == 1
+	{
+		//"This is a response to a music player, %(appName)."		
+		
+		"\0\s[23]Oh, %(appName)?  \s[20]What music you like?\e"	
+		"\0\s[28]Interesting song\w4.\w4.\w4.\w4.\e"
+		"\0\s[28]\w4.\w4.\w4.\w4  Interesting\w4.\w4.\w4.\w4 music taste.\e"
+		"\0\s[25]Oooo, like this song~\e"
+		"\0\s[29]Hm... Don't like this song.\e"
+		"\0\s[28]Hm... This song okay.\e"
+		"\0\s[28]This the music you listen to, %(username)?  Interesting...\e"
+		"\0\s[25]Oooo, catchy~\e"
+		"\0\s[29]Sun won't stop singing this...\e"
+		"\0\s[29]Sun will be singing this later...\e"
+		"\0\s[26]♫⋆｡♪ ₊˚♬ ﾟ~"
+		"\0\s[26]♫ ♩♩ ♭ ♪ ♬~"
+	} 
+
+	//if AppCheck(ART) == 1
+	if ProcessCheck(ARTexe,ART) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[23]Ooo, %(appName)?  Making art\e"
+		"\0\s[20]Draw me next."
+		"\0\s[23]%(appName)!  Draw something for us!\e"
+		"\0\s[25]What are you making, %(username)?  Doodling?  Painting?  Comic?\e"
+		"\0\s[25]Looks nice~\e"
+		"\0\s[25]Pretty, pretty~\e"
+		"\0\s[28]Hm... Needs more color.\e"
+		"\0\s[20]Needs more blue.\e"
+		"\0\s[20]Add some stars.  Stars make things better.\e"
+		"\0\s[23]Add more blood.  Makes things cooler.\e"
+		"\0\s[25]Missed a spot, %(username)~\e"
+	}
+
+	//if AppCheck(VECTOR) == 1
+	if ProcessCheck(VECTORexe,VECTOR) == 1
+	{
+		//"%(appName)"
+		
+		"\0\s[28]%(appName)...  Vectors... Seems harder than regular drawing.\e"
+		"\0\s[20]Vectors\w4.\w4.\w4.\w4?  Lots of lines and curves.\e"
+		"\0\s[28]%(username)\w4.\w4.\w4.\w4  Raster or vector?  Tradional, maybe?\e"
+		"\0\s[20]Vectors\w4.\w4.\w4.\w4?  Making a logo?  Pin?  Patch?  Something else?\e"
+	}
+
+	//if AppCheck(ANTIVIRUS) == 1
+	if ProcessCheck(ANTIVIRUSexe,ANTIVIRUS) == 1
+	{
+		//"%(appName)"
+		"\0\s[24]%(appName).  Don't trust us\w4.\w4.\w4.\w4?\e"
+		"\0\s[29]%(appName)?  We're not malware.\e"
+		"\0\s[20](%(appName)...?  Good to scan from time to time.\e"
+		"\0\s[24]%(appName)...?  We're not a virus.  Helpful.  Friendly.  Wouldn't hurt you or your computer.\e"
+	}
+
+	//if AppCheck(TEXT) == 1
+	if ProcessCheck(TEXTexe,TEXT) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[25]%(appName)?  Writing something?  Stories?\e"
+		"\0\s[20]%(appName)?  Good at writing?  We prefer drawing.  Had to write too many incident reports to like writing.\e"
+		"\0\s[20]%(appName)?  What are you writing?\e"
+	}
+
+	//if AppCheck(TABLES) == 1
+	if ProcessCheck(TABLESexe,TABLES) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[25]%(appName)??  Sun likes spreadsheets, too.  Likes organizing.\e"
+		"\0\s[20]%(appName)\w4.\w4.\w4.\w4.  So organized...\e"
+		"\0\s[23]Spreadsheets!  So organized!\e"
+	}
+
+	//if AppCheck(SLIDES) == 1
+	if ProcessCheck(SLIDESexe,SLIDES) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[28]%(appName)\w4.\w4.\w4.\w4?  For school?  \s[25]Or maybe for fun~?"
+		"\0\s[20]Slideshows can be fun.  Like movies but with more words."
+		"\0\s[20]Add more transitions.  More than that."
+		"\0\s[20]Add more clipart.  More."
+	}
+	
+	//if AppCheck(CODING) == 1
+	if ProcessCheck(CODINGexe,CODING) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[29]Ugh, programming...  Nerd."
+		"\0\s[29]Reminds us of maintenance..."
+		"\0\s[29]You like coding, %(username)?  \s[25]Nerd."
+		"\0\s[28]Making software?  Website?  App?"
+		"\0\s[29]Coding?  That's\w8.\w8.\w8. great."
+		"\0\s[25]Don't break anything, %(username)~"
+	}
+	
+	//if AppCheck(OTHER) == 1
+	if ProcessCheck(OTHERexe,OTHER) == 1
+	{
+		//"%(appName)"
+
+		"\0\s[25]%(appName)?  Talking to friends?  We're better friends than them."
+		"\0\s[20]%(appName), hm?  Who are you talking to?"
+		"\0\s[25]Talking online?  You don't need them.  Have us~"
+	}
+	else; MoonRandomTalk
+}
+
+SelfCare : nonoverlap_pool
+{
+	//self care reminders
+
+	"\0\s[9]Why do you humans need so much water to function?  Where does it all go?  ...Don't answer that.  \s[0]Either way, perhaps it's time for a drink?\e"
+
+	"\0\s[0]Maybe it's time to drink some water?  You humans need a lot of water!"
+
+	"\0\s[0]Have you eaten recently?  If not, it might be time to make a meal, or get a small snack at the very least.  You need food to function properly!\e"
+
+	"\0\s[0]Have you eaten recently?  If not, maybe it's time to eat something!  I know the daycare kids always got really cranky when they didn't get their snacks on time.\e"
+
+	"\0\s[0]Have you taken your meds yet today?  There's no shame in needing to take them if they help you to function properly!\e"
+
+	"\0\s[0]Have some water, %(username)!  It's been a while since you've had some.\e"
+
+	"\0\s[0]Have you eaten something yet?  Even a small snack is better than nothing.\e"
+
+	"\0\s[0]Have you had some water lately, %(username)?  \s[9]And no, soda and juice do not count."
+
+	"\0\s[0]Did you sleep well?  If not, perhaps a nap will help.  Or even just closing your eyes for a short while.\e"
+
+	"\0\s[0]Are you tired, %(username)?  Maybe you should take a little nap!  Or close your eyes for a little while, at least.  I know the daycare kids always got really cranky when they were tired.\e"
+
+	"\0\s[0]Have you been outside lately?  If not, perhaps it's time to step outside for a little bit?  \s[5]You humans are like plants, yes?  You need sunshine?\e"
+
+	"\0\s[0]Have you been outside lately, friend?  If not, maybe it's time to go outside for a bit!  Some fresh air and sunshine never hurt anybody!\e"
+
+	"\0\s[6]I know we're fabulously entertaining company, \s[0]but staring at us all day can't be good for your eyes.  Maybe you should step away for a minute?  Have a look outside?\e"
+	
+	"\0\s[0]From the pictures I've seen, the outside world is really pretty!  You should go and appreciate it for us by going outside for a while!\e"
+	
+	"\0\s[0]You should go outside for a little while if you can, friend!  I hear sunshine is really good for improving mood!\e"
+
+	"\0\s[4]You sure are working hard, friend...  But have you done anything for fun lately?  \s[0]Everyone needs a break from time to time!  Even machines like us!\e"
+	
+	"\0\s[9]Yes, yes, I know your computer is fun, but you're going to burn your eyes out staring at us for so long.  Maybe go look at something without a screen for a while."
+	
+	"\0\s[9]Hey.  That's enough internet for the day.  Go do something that doesn't involve a screen for a while."
+
+	"\0\s[8]I know water is important, but it looks like it tastes pretty boring.  \s[0]Maybe you could add some fruit or flavoring to make it more fun?\e"
+
+	"\0\s[3]Why not try something new?  I'm sure there's plenty of things you've been meaning to try!\e"
+	
+	"\0\s[0]Have you been on social media a lot lately?  Social media is fun and all, but remember to log off and do something in the real world from time to time!\e"
+	
+	"\0\s[9]Yes, yes, social media is fun and all, but make sure you're not just endlessly scrolling.\e"
+
+	"\0\s[5]Remember to keep your space neat and tidy!  \s[9]Don't be messy."
+	
+	"\0\s[9]Have you cleaned up recently, %(username)?  You're not surrounded by dishes and trash are you?"
+	
+	"\0\s[0]Take a few minutes to clean and organize around you, sunshine!  It won't take long and you'll feel a lot better after doing it!"
+	
+	"\0\s[9]Do your dishes.  I know you have them."
+	
+	"\0\s[9]Take out your trash.  I know it's there."
+	
+	"\0\s[9]I know there's something you've been putting off.  Go do that.  Right now."
+
+	"\0\s[0]Do you like coffee or tea, %(username)?  We can't drink it, but we know having a nice fun drink helps you feel better!"
+
+	"\0\s[4]I know it's important to keep up-to-date with the news, but there's no shame if it gets to be too much for you.  You can step away and take some time for yourself.  You can always come back to it later."
+
+	"\0\s[5]If you ever need to talk, I'm always hear to listen!  I can't guarantee I can give you good advice or anything, but you can always vent, at least!"
+
+	"\0\s[5]Make sure to get up and stretch from time to time!  \s[0]Sitting hunched over in a chair can't be good for your human bones."
+
+	if timeslot == "evening" || timeslot == "latenight" || timeslot == "midnight"
+	{
+		"\0\s[4]It's getting kinda late... Maybe you should rest soon?\e"
+		"\0\s[0]You should consider going to sleep soon!  Everyone needs their rest, especially humans!\e"
+		"\0\s[4]Don't push yourself too hard, friend!  Remember to take a break and get some rest if you need it.\e"
+	} 
+	else
+	{
+		"\0\s[0]How are you feeling, %(username)?  Do you need a break?  Maybe some water?\e"
+		"\0\s[0]It's time for a break!  Go ahead, stand up and stretch and walk around!  I'll be waiting right here for when you return.\e"
+	} 
+}
+
+MoonSelfCare : nonoverlap_pool
+{
+	//self care reminders
+
+	"\0\s[29]Why do humans need so much water? \s[20]Whatever.  Water time.\e"
+
+	"\0\s[20]Water time.  Humans need so much water.  So much.\e"
+
+	"\0\s[20]Eaten anything recently?  Maybe time for a snack?\e"
+
+	"\0\s[20]Taken your meds today?\e"
+	
+	"\0\s[20]Taken your meds today, %(username)?\e"
+
+	"\0\s[20]Drink some water, %(username).  Been a while since you had some.\e"
+
+	"\0\s[20]Eaten?  Snack time?\e"
+
+	"\0\s[20]Had water lately, %(username)?  \s[29]Soda and juice don't count.\e"
+
+	"\0\s[20]Sleepy?  Nap will help.  Close your eyes for a while.\e"
+
+	"\0\s[20]Outside time?  Plants and sunshine good for humans.\e"
+	
+	"\0\s[20]Take a break.  Been looking at a screen for too long.  Bad for your eyes.\e"
+
+	"\0\s[25]Know we're pretty, but go look at something else.  Not good for your eyes.\e"
+	
+	"\0\s[20]We're not allowed outside.  You should enjoy it for us.\e"
+	
+	"\0\s[20]Go outside.  Humans go crazy if they don't go outside enough.  You want to go crazy?\e"
+
+	"\0\s[24]Working too hard... Time for a break.\e"
+	
+	"\0\s[29]Take a break.  Your eyes will hurt soon.\e"
+	
+	"\0\s[29]Hey.  No more computer.  Do something without a screen.\e"
+
+	"\0\s[28]Does drinking water get boring?  Would fruit or flavoring help?\e"
+
+	"\0\s[23]Try something new?  New is exciting.\e"
+	
+	"\0\s[20]Too much social media?  Feeing sad?  Mad?  Maybe time to log off.\e"
+	
+	"\0\s[29]No more social media.  Been scrolling for too long.\e"
+
+	"\0\s[25]Clean up, clean up!\e"
+	
+	"\0\s[29]Messy, messy.  Time to clean up.  Take out dishes.  Clean desk area.\e"
+	
+	"\0\s[20]Time to clean up.  Clean desk.  Just a little.  Won't take long.\e"
+	
+	"\0\s[29]Do the dishes.\e"
+	
+	"\0\s[29]Take out trash.\e"
+	
+	"\0\s[29]That thing you put off.  Go do that.  Right now.\e"
+
+	"\0\s[20]Tea time, %(username)?  Coffee?\e"
+
+	"\0\s[24]Bad news?  Too much news?  Maybe time for something else.\e"
+
+	"\0\s[25]Not very talkative, but we're very good listeners.  Can always talk to us.\e"
+
+	"\0\s[25]Stretch time~\e"
+	
+	"\0\s[20]Shrimp check.\e"
+	
+	"\0\s[20]Sit up straight.\e"
+	
+	"\0\s[20]Time to stretch.\e"
+
+	if timeslot == "evening" || timeslot == "latenight" || timeslot == "midnight"
+	{
+		"\0\s[24]Late... Rest soon?\e"
+		"\0\s[20]Sleep soon.\e"
+		"\0\s[23]Bedtime~\e"
+		"\0\s[25]Bedtime?\e"
+	} 
+	else
+	{
+		"\0\s[20]How you feeling, %(username)?  Break time?  Water?\e"
+		"\0\s[20]Break time.  Stretch.  Walk around.  We'll be right here.\e"
+	} 
+}
+
+
+//Alright, we're done with the random conversations for now, but there are a few other things in aitalk that we'll need to fill out too.
+
+
+//------------------------- OnMinuteChange (Time Change Dialogue) -------------------------------------------------------------------------------------
+//These are time-related bits of dialogue for your ghost to say. If any of them look interesting, uncomment them! I commented them out for simplicity's sake, but it's up to you if you want to use them or not!
+
+//OnMinuteChange
+//{
+//HourCheck
+//--
+//if mikireflag == 1
+// 	{
+// 		MikireTalk
+//	}
+//}
+
+
+//Keeps track of if an hour has passed. Just ignore this.
+HourCheck
+{
+if passmin >= 59
+	{
+		passmin = 0
+		passhour = passhour + 1
+	}
+}
+
+
+OnMinuteChange //This is what will trigger time-based dialogue for your Ghost.
+ {
+	HourCheck //checks to see if an hour has passed, ignore it
+	--
+ 	if minute == 0 //These ifs will check what time it is. Here, it's seeing if the minute equals zero...
+	{
+ 		if hour >= 5 && hour <= 16 //this might have them do this hourly-- check to make sure it doesnt do that and get annoying.  If it makes them do this hourly, maybe only have them switch at 5am and 5pm and the rest of the time just reset the trigger?
+		{
+			if SwitchTrigger == 1
+			{
+			SwitchTrigger = 0
+			"\s[0]Oh!  I guess it's my time to shine!  Bye, Moonie!\e"
+			"\s[0]Oh!  My turn now!  Bye, Moonie!\e"
+			"\s[0]Tada!  Here I am!  Bye-bye, Moonie!\e"
+			}
+		}
+		
+		elseif hour >= 17 && hour <= 24
+		{
+			if SwitchTrigger == 0
+			{
+			SwitchTrigger = 1
+			"\s[20].\w8.\w8.\w8.My turn now.  Nighty night, Sun~\e"
+			"\s[20]Nighty night, Sun~  It's Moon's time to shine~\e"
+			"\s[20]Nighty night, Sun~  My turn now.\e"
+			"\s[20]My turn now.  Bye-bye, Sun~\e"
+			}
+		}
+		
+		elseif hour >= 1 && hour <= 4
+		{
+			if SwitchTrigger == 0
+			{
+			SwitchTrigger = 1
+			"\s[20].\w8.\w8.\w8.My turn now.  Nighty night, Sun~\e"
+			"\s[20]Nighty night, Sun~  It's Moon's time to shine~\e"
+			"\s[20]Nighty night, Sun~  My turn now.\e"
+			"\s[20]My turn now.  Bye-bye, Sun~\e"
+			}
+		}
+		
+		elseif hour == 12 && SwitchTrigger == 0//And the hour equals 12, meaning it's noon. You can change this to some other hour if you want.
+		{
+ 			"\0\s[0]It's noon!\e"
+			"\0\s[0]It's noon.  Have you eaten lunch yet?\e"
+			//Replace with appropriate dialogue as you want.
+		}
+		elseif hour == 12 && SwitchTrigger == 1
+		{
+			"\0\s[20]Noon...\e"
+			"\0\s[20]Noon... Lunch time?\e"
+		}
+ 		elseif hour == 0 && SwitchTrigger == 1 //If the hour is zero, aka midnight. Again, you can change this to whatever hour you want to check for. This section is flexible! You can also add more elseifs if you want to check for other hours.
+		{
+ 			"\0\s[20]It's midnight.  Go to sleep.\e"
+ 			"\0\s[20]Midnight...\e"
+ 			"\0\s[20]Nighty night...  It's midnight~\e"
+			//Then replace the dialogue with what's appropriate.
+		}
+		elseif hour == 0 && SwitchTrigger == 0
+		{
+ 			"\0\s[0]It's midnight!  You're sure up late!\e"
+ 			"\0\s[0]Midnight, already?\e"
+			//Then replace the dialogue with what's appropriate.
+		}
+		elseif SwitchTrigger == 0
+		{
+			"\0\s[5]It's %(hour12)'o clock!\e"
+			//%(hour12) stores the time. This is a general top of the hour notification. I personally like this because it helps me keep track of time when I've been working on something, so when a ghost is all "Hey it's 3 o clock" I can be like woah really when did that happen. If you think this is annoying though, you can just delete this bit of dialogue to leave this else statement blank, or leave "" in here instead.
+		}
+		elseif SwitchTrigger == 1
+		{
+			"\0\s[25]It's %(hour12)'o clock.\e"
+		}
+	}
+	//You can also check for more specific times! For example...
+	//elseif hour == 23 && minute == 55 //this checks to see if the hour is 23 and the minutes are at 55... essentially, 11:55 pm.
+	{
+		//"\0\s[20]5 minutes to midnight.\e"
+		//Replace with what you like!
+	}
+	//elseif hour == 7 && minute == 30 && weekday == 0 //Here, it's checking for a specific time on a specific day. You can add things to your time checks just like this by using the AND operator, && (more about operators at the walkthrough page). This adds up to 7:30 am, Sunday. If you have a favorite TV program on at some time, you could have your ghost comment on when it comes on like this.
+	{			
+		//"\0\s[0]It's 7:30 on Sunday.\e"
+		//Replace with what's appropriate.
+	}
+	//If you're not interested in these more specific checks, you can delete those last two elseifs and just leave the one for minute==0, or clear them all out as mentioned above, although leave in the HourCheck and mikireflag bits.
+	
+	//Advanced users who want to enable the off-screen boundary check = Remember mikireflag up in OnAiTalk? This is the flag that checks for that. You'll want to uncomment this here so it can trigger the dialogue.
+	
+	//Don't touch this part.
+	elseif mikireflag == 1
+ 	{
+ 		MikireTalk
+	}
+ }
+
+//------------------------------------------ OnSecondChange (checking if character off screen) --------------------------------------------------------------
+//Like the above, this handles what happens every time a second goes by. Most of this you will not have to touch.
+
+OnSecondChange
+ {
+	if passsec == 59
+ 		{
+	 	passsec = 0
+ 		passmin = passmin + 1
+		}
+ 	else
+ 		{
+	 	passsec = passsec + 1
+		}
+		
+		
+	//Advanced users - these next bits are related to the mikireflag and when a character is off screen. Uncomment these if you want to use this feature. 
+		
+	if mikireflag == 0 && reference1 == 1 //Dialogue for putting them off the screen. You could make this a unique line if you wanted (Like "Hey! What are you doing?"), and have MikireTalk below be for if they continue to be offscreen ("Why are you leaving me out here? Help!" for example). I'll add an example bit of dialogue and comment it out, you can uncomment it and use it if you like, or just leave it out and use MikireTalk below.
+	{
+		if SwitchTrigger == 0
+		{
+		"\0\s[9]You, uh, appeared to have moved me off screen.  You know you can just make me smaller if I'm in the way, right?"
+		"\0\s[9]You seemed to have moved me off screen..."
+		}
+		else
+		{
+		"\0\s[29]Hello...?  Moved me off screen..."
+		"\0\s[29]Moved me off screen..."
+		}
+		
+		MikireTalk
+	}
+	if mikireflag == 1 && reference1 == 0 //Dialogue for coming back on the screen
+	{
+		EndMikireTalk
+	}
+	mikireflag = reference1 //reference1 is if the ghost is offscreen or not
+	
+	
+	//This dialogue is for when the two characters are overlapping each other. Uncomment this if you want to have dialogue for it!
+	
+	// if reference2 == 1
+	// {
+ 		// "\0\s[0]Me and Triangle are overlapping.\w8\1\s[19]That's strange since your resolution is %screenwidthx%screenheight, %(username). Shouldn't we have enough space?\4\e"
+		
+		// //You can see here the use of two envelopes, screenwidth and screenheight, to tell the user their resolution. Oddly, they are not in parentheses. I'm not sure why this is, but they don't display right otherwise. An odd quirk with these two envelopes.
+		// //Note also how Triangle moves away at the end of the dialogue. This is due to the \4 tag. That will make any one character move away from the other if they are able. I talked about this tag and its counterpart tag \5 in the SakuraScript page on the walkthrough.
+	// }
+ }
+
+ //------------------------------------------------ MikireTalk (Off screen Dialogue) ---------------------------------------------------------------------
+ //MikireTalk is dialogue for when your main character is off-screen. Like if you dragged Girl over to the side of your monitor until she was partially concealed by it. Advanced users, make sure to uncomment this along with all the other mikire related things in here I've pointed out.
+ 
+MikireTalk
+ {
+	if SwitchTrigger == 0
+	{
+	"\0\s[9]Hello?  Can you move me back please...?  Try pushing Ctrl-Shift-F12."
+	"\0\s[9]Hellooo?  Can you move me back?"
+	"\0\s[9]You know you can just scale me down, if I'm in the way, right?"
+	}
+	else
+	{
+	"\0\s[29]Try Ctrl-Shift-F12."
+	"\0\s[29]Hello...?  Move me back?"
+	"\0\s[29]Can scale me down if I'm in the way instead..."
+	}
+	//Note the hotkey combo Triangle mentions. He's telling the truth, that should bring her back on the screen.
+ }
+
+ //For after you bring the character back on screen.
+ 
+EndMikireTalk
+ {
+	if SwitchTrigger == 0
+	{
+	"\0\s[6]Ah, much better.  It's good to be back!\e"
+	}
+	else
+	{
+	"\0\s[26]Ah... Thank you.\e"
+	}
+ }
+
+
+//************************************************************** OnSurfaceRestore *****************************************************************
+//OnSurfaceRestore is a handy function. What this does is that after a short period of time, the ghost will go back to its default pose, so you won't have a ghost stuck in one expression for too long. It's also helpful if you've made one of the characters disappear using \s[-1] in dialogue and didn't bring them back at the end of it. This will do that for you.
+//I'm going to comment out the if/else statements in this because the circumstances in which they'd come up seem pretty unlikely and unnecessary if you're just going to be making a simple ghost. You can just leave this function alone and move on if you want. However, if you do want to use them, just uncomment the lines by deleting the slashes and fill in the info as you need.
+
+//*********************Advanced User Info*******************************
+//You can put if statements in OnSurfaceRestore to make exceptions for certain poses, or to make sure that once they're in a certain pose, they stay in that pose. For example, if you turn my Hunter and Smoker ghost into eggplants, there's a check for the their eggplant pose numbers to make sure they STAY eggplants when OnSurfaceRestore is called.
+//You can also use OnSurfaceRestore to clean up things that might be left on the screen, primarily from using p[number]\s[] to call up other objects or characters. Just make sure to add a p[number]\s[-1] to OnSurfaceRestore, and that should get rid of it each time the ghost cleans itself up.
+//***********************************************************************
+
+OnSurfaceRestore
+ {
+ 	// if reference0 == 4 || reference0 == 6 //This is checking what poses they are in. This looks to see if Girl is in pose 4 or pose 6, since she is reference0.
+ 	// {
+ 	// "\1\s[10]You're in a sad pose.\w8\0\s[0]I'll go back to normal then.\e"
+ 	// }
+ 	// elseif reference1 == 14 || reference1 == 16 //This is doing the same but for Triangle, since he's reference1. It looks to see if he's in pose 14 or post 16.
+ 	// {
+ 	// "\0\s[0]You look sad.\w8\1\s[10]I'll go back to normal.\e"
+ 	// }
+ 	if SwitchTrigger == 1 || reference0 == 20 || reference0 == 21 || reference0 == 22 || reference0 == 23 || reference0 == 24 || reference0 == 25 || reference0 == 26 || reference0 == 27 || reference0 == 28 || reference0 == 29
+	{
+	"\0\s[20]\1\s[10]\e"
+	}
+	
+	else
+ 	{
+	"\0\s[0]\1\s[10]\e"
+	}
+ }
+
+ 
+ //----------------------------------------- OnKeyPress (shortcut keys) -------------------------------------------------------------------------------------
+ //This defines the hotkeys your ghost will use. You can change these to whatever you want, but I don't really know why you would. I'd just leave this alone. Advanced Users can add new hotkeys attached to whatever function if you want.
+ 
+OnKeyPress
+{
+	if reference0 == "t"
+	{
+	OnAiTalk
+	}
+	elseif reference0 == "r"
+	{
+	OnLastTalk
+	}
+	elseif reference0 == "f1"
+	{
+	"\![open,readme]"
+	}
+}
+
