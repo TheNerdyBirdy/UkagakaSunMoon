@@ -1072,11 +1072,11 @@ OnGhostChanging
 	{
 		if SwitchTrigger == 0
 		{
-		"\0\s[9]Oh, you want to switch to %(reference0)?  Sure thing!\w8\w8\w8\e"
+		"\0\s[0]Oh, you want to switch to %(reference0)?  Sure thing!\w8\w8\w8\e"
 		}
 		else
 		{
-		"\0\s[29]Switch to %(reference0)?  Okay.\w8\w8\w8\e"
+		"\0\s[20]Switch to %(reference0)?  Okay.\w8\w8\w8\e"
 		}
 		//Replace this dialogue with whatever you like. Notice the use of the %(reference0) envelope here? In OnGhostChanging, %(reference0) stores the name of the ghost being swapped to, so if you want to display what you're switching to, you can use %(reference0) as in this example. You don't have to use %(reference0) if you don't want to though.
 	}
