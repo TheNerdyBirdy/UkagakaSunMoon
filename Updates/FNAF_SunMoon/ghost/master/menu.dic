@@ -194,7 +194,7 @@ Select.wincheckon
 	windowCheck = "ON"
 	if SwitchTrigger == 0
 	{
-	"\0\s[3]Thank you, friend!  I'm looking forward to watching along with what you do."	
+	"\0\s[3]Thank you, friend!  I'm looking forward to watching along with what you do!"	
 	--
 	"\x"
 	--
@@ -666,7 +666,7 @@ Select.TALKMAX
 		
 		if SwitchTrigger == 0
 		{
- 		"\0\s[0]I will speak every 30 seconds!\e"
+ 		"\0\s[0]I'll speak every 30 seconds!\e"
 		}
 		else 
 		{
@@ -683,7 +683,7 @@ Select.TALKHIGH
 		
 		if SwitchTrigger == 0
 		{
- 		"\0\s[0]I will speak every minute!\e"
+ 		"\0\s[0]I'll speak every minute!\e"
 		}
 		else
 		{
@@ -700,7 +700,7 @@ Select.TALKNORMAL
 		
 		if SwitchTrigger == 0
 		{
- 		"\0\s[0]I will speak every three minutes!\e"
+ 		"\0\s[0]I'll speak every three minutes!\e"
 		}
 		else
 		{
@@ -717,7 +717,7 @@ Select.TALKPOOR
 		
 		if SwitchTrigger == 0
 		{
- 		"\0\s[0]I will speak every five minutes!\e"
+ 		"\0\s[0]I'll speak every five minutes!\e"
 		}
 		else
 		{
@@ -1101,7 +1101,7 @@ OnSearchOnline
 			else 
 			{
 			"\0\s[25]Ooo, very cool~  \s[20]Would love to see eclipse one day.  \s[25]Very spooky and ominous~"
-			"\0\s[20]OSunny and I have 'eclipse' mode, too.  Like an emergency override mode.  Only used it once.  Stranger broke into the daycare.  Very scary."
+			"\0\s[20]Sunny and I have 'eclipse' mode, too.  Like an emergency override mode.  Only used it once.  Stranger broke into the daycare.  Very scary."
 			}
 		}
 		elseif "art" _in_ reference0 || "painting" _in_ reference0 || "sculpture" _in_ reference0 || "needlefelting" _in_ reference0 || "needle felting" _in_ reference0 || "woodworking" _in_ reference0 || "sewing" _in_ reference0 || "drawing" _in_ reference0 
@@ -1326,21 +1326,6 @@ Select.starttaskman
 //This is when the user chooses System Information. Don't touch any of this either. For those curious though, note that this is done using another SAORI, this time saori_cpuid.dll.
 Select.ChoiceSystemInformation
 {
-	"\b[2]\0\s[0]Of course!  I know all about your little computer here~  Here's the details:\n\n"
-	--	
-	os_name = FUNCTIONEX("saori_cpuid.dll","os.name")
-	os_version = FUNCTIONEX("saori_cpuid.dll","os.version")
-	cpu_name = FUNCTIONEX("saori_cpuid.dll","cpu.name")
-	cpu_clockex = FUNCTIONEX("saori_cpuid.dll","cpu.clockex")
-	"/
-	\0\s[0]\b[2]/
-	\_q\f[bold,1]OS:\f[bold,0] %(os_name) %(os_version)\n/
-	\f[bold,1]Memory Load:\f[bold,0] %(memoryload)%\n/
-	\f[bold,1]Physical Memory:\f[bold,0] %(memoryavailphys) KB\n/
-	\f[bold,1]CPU:\f[bold,0] %(cpu_name) %(cpu_clockex)MHz\n/
-	\f[bold,1]Ukagaka:\f[bold,0] %property[baseware.version]/
-	\e"
-
 	if SwitchTrigger == 0
 			{
 			"\b[2]\0\s[0]Oh sure!  I'm pretty familiar with your computer by now.  Here's the details:\n\n"
@@ -1358,7 +1343,7 @@ Select.ChoiceSystemInformation
 			\f[bold,1]Ukagaka:\f[bold,0] %property[baseware.version]/
 			\e"
 			}
-			else 
+		else 
 			{
 			"\b[2]\0\s[20]Computer details?  Here you go.\n\n"
 			--	
@@ -1962,7 +1947,7 @@ if SwitchTrigger == 0
 	"\![*]\q[Functions,functionmenu]\n"
 	"\![*]\q[Main menu,BackToMainMenu]\e"
 	}
-	else 
+else 
 	{
 	_i = reference0
 	"\0\s[20]\b2\_q%(tmo)"
@@ -2368,9 +2353,9 @@ OnChoiceTimeout
 		}
 		else 
 		{
-		"\0\s[0]Menu timed out.\e"
-		"\0\s[5]Silly silly~  Have to be quicker~\e"
-		"\0\s[8]Oh?  Don't know what you want?\e"
+		"\0\s[20]Menu timed out.\e"
+		"\0\s[25]Silly silly~  Have to be quicker~\e"
+		"\0\s[28]Oh?  Don't know what you want?\e"
 		}
  }
  
