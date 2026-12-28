@@ -1119,10 +1119,16 @@ OnShellChanging
 	}
 	else //if you don't have any specific dialogue for a specific shell
 	{
-	"\0\s[0]This dialogue is for changing shells.\e"
+		if SwitchTrigger == 0 {
+		"\0\s[5]Oooo, are we trying something different?\e"
+
+		"\0\s[5]Oooo, are we playing dress-up?  I feel so fancy!\e"
+		}
+		else {
+		"\0\s[23]Ooo, dress-up time~\e"
 	
-	"\1\s[10]This is another bit of dialogue for changing shells.\e"
-	
+		"\0\s[23]Trying something differnt?\e"
+		}
 	//Rewrite these two lines as you need.
 	}
  }
@@ -1134,32 +1140,59 @@ OnShellChanging
  
 OnShellChanged
  {
- 	if reference0 == "GT Default Shell" //Again, this is the name of your shell as you put in the descript.txt file for that shell.
+ 	if reference0 == "SunMoon Default Shell" //Again, this is the name of your shell as you put in the descript.txt file for that shell.
  	{
  		nowshell = "master" //This is the folder name for your shell. Not the same as the above! 
-		
- 		"\0\s[0]This dialogue is for switching to our default shell.\w8\1\s[18]No really, will anyone actually put in the work to use these functions?\w8\0\s[9]\n\n[half]Shh.\e"
+		if SwitchTrigger == 0 {
+		"\0\s[0]Back to normal, hm?  You can't beat the classics!\e"
+		}
+		else {
+		"\0\s[20]Back to normal.\e"
+		}
 		//Replace dialogue as required.
  	}
- 	elseif reference0 == "Hypothetical Shell that doesn't actually exist" //You can use as many elseifs for as many shells as you've got.
+ 	elseif reference0 == "SunMoon Switched Accents" //You can use as many elseifs for as many shells as you've got.
  	{
- 		nowshell = "totallyrealshell"
+ 		nowshell = "switched_accents"
 		
- 		"\0\s[0]This dialogue is for switching to that hypothetical shell.\e"
-		
- 		"\0\s[0]This is another bit of dialogue for switching to this hypothetical shell.\w8\1\s[18]Man if you actually use this, you should tell Zar, it'll blow her mind.\w8\0\n\n[half]\s[9]Shut up, we're not supposed to be in-character here.\e"
+ 		if SwitchTrigger == 0 {
+		"\0\s[3]Oooo!  Moonie and I get to swap colors!\e"
+		}
+		else {
+		"\0\s[23]Hehehehe~  Swap time~\e"
+		}
 		//Replace these bits with whatever you have in mind.
  	}
- 	elseif reference0 == "Another totally real shell wow"
+ 	elseif reference0 == "SunMoon Red Accents"
  	{
- 		nowshell = "thiswouldbesomuchwork"
+ 		nowshell = "red_accents"
 		
- 		"\1\s[10]This dialogue is after we've switched to another totally real shell.\e"
-		//Replace this as well.
+ 		if SwitchTrigger == 0 {
+		"\0\s[3]Oooo!  I look so good in red!\e"
+		}
+		else {
+		"\0\s[24]Don't like this color...\e"
+		}
+ 	}
+	elseif reference0 == "SunMoon Blue Accents"
+ 	{
+ 		nowshell = "blue_accents"
+		
+ 		if SwitchTrigger == 0 {
+		"\0\s[5]Oooo!  Feeling blue today are we?  Hehehe!\e"
+		}
+		else {
+		"\0\s[23]Hehehe~  Favorite color~\e"
+		}
  	}
  	else //For any shell without a specific name, or if you don't want to bother with individual responses to a shell.
  	{
-	"\0\s[0]This dialogue is after we've changed our shell to %(reference[0]).\w8\1\s[18]How many shells you got?\e"
+	if SwitchTrigger == 0 {
+		"\0\s[3]Oooo!  I look so good!\e"
+		}
+		else {
+		"\0\s[23]Hehehe~  Look nice~\e"
+		}
 	
 	//Note the %(reference[0]) here! This time that should store the name of whatever shell you're switching to. Replace this bit of dialogue as you need.
 	}
