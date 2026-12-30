@@ -18,9 +18,9 @@ seriko.use_self_alpha,1
 
 charset,UTF-8
 type,shell
-name,GT Default Shell
+name,SunMoon Default Shell
 craftman,TheNerdyBirdy
-craftmanurl,https://nerdybirdycreations.neocities.org/ukagaka/eclipse
+craftmanurl,https://nerdybirdycreations.neocities.org/ukagaka/sunmoon
 
 
 //Balloon Co-ordinates
